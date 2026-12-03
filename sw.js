@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reach-v7';
+const CACHE_NAME = 'reach-v8';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -18,6 +18,12 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
+
+  // Only cache the app's own files (and its fonts). Everything else, such as
+  // Google Drive uploads and downloads or any non-GET request, goes straight
+  // to the network so a backup is never served from a stale cache.
+  const isFont = /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (e.request.method !== 'GET' || (url.origin !== self.location.origin && !isFont)) return;
 
   if (e.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
     e.respondWith(

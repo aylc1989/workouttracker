@@ -4,6 +4,21 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 
 ## Features
 
+### Guided Workouts (v2)
+- **Import from your trainer**: tap **+** next to *My Workouts*, paste the plan as text (or upload a `.txt`), check the preview, save. Headings like `WORKOUT A`, `Superset A (3 rounds)`, `Warm-up:`, `Finisher:` and lines like `A1. Goblet Squats: 10-12 reps`, `Plank: 30-45 seconds`, `Bench Press 4x8` are understood. One paste can hold several workouts.
+- **Gym mode**: tap **▶ START**. One set per screen in superset order, with the target, what you did last time, big − / + buttons for weight and reps, and one **DONE · NEXT** button. Timed steps get a timer. The screen stays awake.
+- **Pause and resume**: progress is saved on every tap. Close the app mid-workout and a **RESUME** card is waiting on the home screen.
+- **☰ step list**: jump to any set if a machine is taken, or skip a step.
+- **Edit a workout**: open it, tap **Edit**, change the text. History stays attached to each exercise by name.
+- **Finish**: the session is saved as one normal activity (calendar, stats, streaks and XP all count it) with every set attached.
+
+### Strength Progress
+- **Live PR alerts** when you beat your best weight, or your best reps at a weight. The first session of an exercise sets the baseline.
+- **"Try more weight" nudge** when you hit the top of the rep range on every set last time.
+- **Profile → Strength Progress**: best set, trend line and recent sessions for every lift.
+- **Lifetime volume** with milestones from 10,000 up to 1,000,000.
+- Pounds by default; switch to kilograms in Settings → Training.
+
 ### Quick Logging
 - **3×2 category grid** on the home screen for instant logging
 - **6 categories**: Cardio, Upper Body, Lower Body, Yoga & Stretch, Wellness, Other
@@ -36,12 +51,33 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 - **Weekly goals** — 4 rotating goals with progress bars on the home screen
 - **This Week tracker** — visual dots showing which days you've been active
 - **Level-up & achievement toasts** — pop-up notifications when you earn rewards
+- **Guided-workout XP** — +1 XP per set (max 30), +5 per PR (max 25), +10 for finishing every step
+- **Weekly streak** — consecutive weeks with at least N active days (N is set in Settings, default 3), so rest days never break it
+- **15 more achievements** — guided workouts, mid-workout PRs, lifetime volume, weekly streaks
+- **XP bar on the home screen** and a new weekly goal type: guided workouts per week
 
 ### Data
 - All data stored locally on your device (localStorage) — no server, no account
 - **Export/import** all data as JSON for backup
+- **Share backup file** — opens the Android share sheet so you can send a copy to Drive, Gmail or Files. The file is a `.txt` (Chrome refuses to share `.json` files); Import Data reads it back.
+- **Google Drive sync (optional)** — keeps one file, `reach-backup.json`, up to date in your Drive. See below.
 - **Auto-migration** from previous GRIND app data
 - **Reset** option to clear all data
+
+### Google Drive sync setup (one time, about 5 minutes)
+REACH has no server, so Google needs a free "Client ID" that says this app may save a file to your Drive. It asks only for the `drive.file` permission, which means REACH can see the one file it creates and nothing else.
+
+1. On a computer, open [console.cloud.google.com](https://console.cloud.google.com) and create a project (any name).
+2. **APIs & Services → Library** → enable **Google Drive API**.
+3. **Google Auth Platform** → enter an app name and your email, choose **External**. Under **Audience**, press **Publish app** (apps left in Testing mode are limited to listed test users and can ask you to re-approve often).
+4. **Clients → Create client** → **Web application** → add the **Authorized redirect URI** shown in the app (Settings → Set up Google Drive sync). For GitHub Pages it is `https://YOUR-USERNAME.github.io/workouttracker/`.
+5. Copy the **Client ID**, paste it into the app, tap **Connect Google Drive** and sign in.
+
+How it behaves:
+- After you sign in, every save uploads by itself for about an hour (that is how long Google's permission lasts for an app with no server).
+- After that, new changes wait. A **Drive sync paused** card appears on the home screen; one tap on **Sync** renews the sign-in and uploads.
+- On a new phone, connect Drive and REACH offers to restore the backup instead of overwriting it.
+- The same file is overwritten each time. Drive normally keeps earlier versions for a while (right-click the file → *File information → Manage versions*).
 
 ---
 

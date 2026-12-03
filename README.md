@@ -25,7 +25,26 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 - **Multi-category sessions** — select multiple categories (e.g. Cardio + Upper Body) and time splits evenly between them
 - **Duration presets**: 15, 30, 45, 60, 90, 120 minutes
 
+### Body Weight (v2.4)
+- **Home card** with your latest weigh-in, the change over 30 days, a 30-day sparkline and how far you are from your goal.
+- **Body Weight screen**: a 7-day average trend line over your daily weigh-ins (the average smooths out water-weight swings), changes over 7 days / 30 days / since you started, an optional goal line, and 30D / 90D / 1Y / All ranges.
+- **Log weight** with big ±1 and ±0.1 buttons, prefilled with your last weigh-in. One entry per day; logging the same day again updates it. Back-date by changing the date.
+- Uses the lb / kg setting; switching units converts your history.
+- Three weigh-in achievements and a toast when you reach your goal.
+
+### Nutrition (v2.2)
+- **Today's Fuel** card on the home screen; tap it for the full day view with a calorie ring, protein / carbs / fat bars, each meal, and a 7-day chart.
+- **Log food by hand** (name, kcal, P, C, F) or tap **Log again** on something you've had before.
+- **AI estimates (optional)**: type what you ate in plain words, or add a photo, and Google's Gemini splits it into items with estimated calories and macros. Every number stays editable before you save. Estimates are approximate.
+- **Daily targets** for calories and each macro (Settings → Nutrition, or the 🎯 button).
+- Setup: create an API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and paste it into Settings → AI food estimates. The key stays in this browser only and is not written to backups. Meal text and photos you estimate are sent to Google. In Google Cloud you can restrict the key to your site's address (API key → *Website restrictions*) so it only works from your copy of the app.
+
+### Themes (v2.1)
+- **Mode**: Dark, true Black (for OLED screens) or Light
+- **Colour**: Ember, Ocean, Forest, Violet, Crimson or Slate — Settings → Appearance
+
 ### Calendar
+- **Category dots** under each date and a month summary (active days, workouts, time)
 - **Heatmap view** — days with workouts are highlighted, brighter = more workouts
 - **Tap a date** to see that day's activities, then use the **"+ Log Activity"** button to log directly for that date
 - **Export to .ics** — download all workouts as a calendar file for Google Calendar
@@ -33,6 +52,7 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 ### Stats Dashboard
 - **Weekly / Monthly / All-time** toggle
 - Workout count, total minutes, current streak, best streak, avg per week, total XP
+- **8-week trend** — minutes, workouts or volume lifted per week
 - **Category breakdown** with visual bars
 - **Focus balance** — Upper Body vs Lower Body, Cardio vs Wellness
 

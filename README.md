@@ -25,7 +25,12 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 - **Multi-category sessions** — select multiple categories (e.g. Cardio + Upper Body) and time splits evenly between them
 - **Duration presets**: 15, 30, 45, 60, 90, 120 minutes
 
+### Themes (v2.1)
+- **Mode**: Dark, true Black (for OLED screens) or Light
+- **Colour**: Ember, Ocean, Forest, Violet, Crimson or Slate — Settings → Appearance
+
 ### Calendar
+- **Category dots** under each date and a month summary (active days, workouts, time)
 - **Heatmap view** — days with workouts are highlighted, brighter = more workouts
 - **Tap a date** to see that day's activities, then use the **"+ Log Activity"** button to log directly for that date
 - **Export to .ics** — download all workouts as a calendar file for Google Calendar
@@ -33,6 +38,7 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 ### Stats Dashboard
 - **Weekly / Monthly / All-time** toggle
 - Workout count, total minutes, current streak, best streak, avg per week, total XP
+- **8-week trend** — minutes, workouts or volume lifted per week
 - **Category breakdown** with visual bars
 - **Focus balance** — Upper Body vs Lower Body, Cardio vs Wellness
 

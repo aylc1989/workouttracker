@@ -15,7 +15,7 @@
 :root {
   --bg: #0a0a0f; --surface: #14141f; --surface2: #1e1e2e; --surface3: #2a2a3e;
   --text: #eeeef2; --text-dim: #8888a0;
-  --accent: #ff5e3a; --accent2: #ff2d78; --accent-glow: rgba(255,94,58,0.3);
+  --accent: #ff5e3a; --accent2: #ff2d78; --accent-rgb: 255,94,58; --accent2-rgb: 255,45,120; --accent-glow: rgba(var(--accent-rgb),0.3);
   --cardio: #ff5e3a; --weights-upper: #7c5cff; --weights-lower: #5ca0ff;
   --yoga: #2dd4a8; --wellness: #ffc233; --radius: 16px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -23,8 +23,14 @@
 html.light-mode {
   --bg: #f5f5f8; --surface: #ffffff; --surface2: #eeeef2; --surface3: #dddde4;
   --text: #1a1a2e; --text-dim: #6b6b80;
-  --accent: #ff5e3a; --accent2: #ff2d78; --accent-glow: rgba(255,94,58,0.2);
+  --accent-glow: rgba(var(--accent-rgb),0.2);
 }
+html.black-mode { --bg: #000000; --surface: #0d0d14; --surface2: #17171f; --surface3: #262631; }
+html[data-accent="ocean"]   { --accent:#2f80ff; --accent2:#06b6d4; --accent-rgb:47,128,255;  --accent2-rgb:6,182,212; }
+html[data-accent="forest"]  { --accent:#16a765; --accent2:#14b8a6; --accent-rgb:22,167,101;  --accent2-rgb:20,184,166; }
+html[data-accent="violet"]  { --accent:#8b5cf6; --accent2:#d946ef; --accent-rgb:139,92,246;  --accent2-rgb:217,70,239; }
+html[data-accent="crimson"] { --accent:#ef4444; --accent2:#be185d; --accent-rgb:239,68,68;   --accent2-rgb:190,24,93; }
+html[data-accent="slate"]   { --accent:#64748b; --accent2:#94a3b8; --accent-rgb:100,116,139; --accent2-rgb:148,163,184; }
 html.light-mode .bottom-nav { background:var(--surface); border-top:1px solid rgba(0,0,0,0.08); }
 html.light-mode .toast { background:var(--surface); border:1px solid var(--accent); color:var(--text); box-shadow:0 8px 30px rgba(0,0,0,0.15); }
 html.light-mode .modal { background:var(--surface); }
@@ -57,7 +63,7 @@ html, body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg)
 .nav-item svg { width:24px; height:24px; }
 .nav-item.active { color:var(--accent); }
 .nav-item.active svg { filter:drop-shadow(0 0 6px var(--accent-glow)); }
-.nav-item.log-btn { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:white; width:56px; height:56px; border-radius:50%; margin-top:-28px; padding:0; box-shadow:0 4px 20px rgba(255,94,58,0.4); justify-content:center; font-size:0; }
+.nav-item.log-btn { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:white; width:56px; height:56px; border-radius:50%; margin-top:-28px; padding:0; box-shadow:0 4px 20px rgba(var(--accent-rgb),0.4); justify-content:center; font-size:0; }
 .nav-item.log-btn svg { width:28px; height:28px; }
 .view { display:none; } .view.active { display:block; }
 .section-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px; color:var(--text-dim); margin:12px 0 8px; }
@@ -80,10 +86,10 @@ html, body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg)
 .cal-day.today { border:2px solid var(--accent); color:var(--text); }
 .cal-day.selected-date { border:2px solid var(--wellness); color:var(--text); box-shadow:0 0 8px rgba(255,194,51,0.3); }
 .cal-day.has-activity { color:var(--text); font-weight:700; }
-.cal-day.intensity-1 { background:rgba(255,94,58,0.15); }
-.cal-day.intensity-2 { background:rgba(255,94,58,0.3); }
-.cal-day.intensity-3 { background:rgba(255,94,58,0.5); }
-.cal-day.intensity-4 { background:linear-gradient(135deg,rgba(255,94,58,0.7),rgba(255,45,120,0.5)); }
+.cal-day.intensity-1 { background:rgba(var(--accent-rgb),0.15); }
+.cal-day.intensity-2 { background:rgba(var(--accent-rgb),0.3); }
+.cal-day.intensity-3 { background:rgba(var(--accent-rgb),0.5); }
+.cal-day.intensity-4 { background:linear-gradient(135deg,rgba(var(--accent-rgb),0.7),rgba(var(--accent2-rgb),0.5)); }
 .cal-selected-banner { display:none; align-items:center; justify-content:space-between; background:var(--surface2); border:1px solid var(--wellness); border-radius:12px; padding:12px 16px; margin-bottom:12px; font-size:13px; font-weight:600; }
 .cal-selected-banner.show { display:flex; }
 .cal-selected-banner .add-for-date { background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; color:white; padding:8px 16px; border-radius:10px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -158,7 +164,7 @@ html, body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg)
 .streak-day { flex:1; text-align:center; cursor:pointer; border-radius:10px; padding:2px 0; transition:background .2s; }
 .streak-day:active { background:var(--surface2); }.streak-day-label { font-size:10px; color:var(--text-dim); margin-bottom:4px; font-weight:600; }
 .streak-dot { width:28px; height:28px; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:14px; background:var(--surface2); }
-.streak-dot.done { background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 2px 10px rgba(255,94,58,0.3); }
+.streak-dot.done { background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 2px 10px rgba(var(--accent-rgb),0.3); }
 .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0); z-index:100; display:none; align-items:flex-end; justify-content:center; transition:background .3s ease; }
 .modal-overlay.show { display:flex; background:rgba(0,0,0,0.7); }
 .modal-overlay.closing { background:rgba(0,0,0,0); }
@@ -191,10 +197,10 @@ html, body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg)
 .duration-picker { display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; padding:2px 0; }
 .duration-picker::-webkit-scrollbar { display:none; }
 .dur-chip { background:var(--surface2); border:2px solid transparent; border-radius:20px; padding:8px 14px; font-size:13px; font-weight:600; color:var(--text); cursor:pointer; font-family:inherit; transition:all .2s; white-space:nowrap; flex-shrink:0; scroll-snap-align:center; }
-.dur-chip.selected { border-color:var(--accent); background:rgba(255,94,58,0.15); color:var(--accent); }
+.dur-chip.selected { border-color:var(--accent); background:rgba(var(--accent-rgb),0.15); color:var(--accent); }
 .form-row { display:flex; gap:10px; margin-bottom:10px; }
 .form-row .form-group { flex:1; margin-bottom:0; }
-.btn-save { width:100%; padding:14px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; border-radius:14px; color:white; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer; letter-spacing:1px; box-shadow:0 4px 20px rgba(255,94,58,0.3); transition:transform .2s,opacity .2s; margin-top:4px; }
+.btn-save { width:100%; padding:14px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; border-radius:14px; color:white; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer; letter-spacing:1px; box-shadow:0 4px 20px rgba(var(--accent-rgb),0.3); transition:transform .2s,opacity .2s; margin-top:4px; }
 .btn-save:active { transform:scale(.97); }
 .btn-save:disabled { opacity:.4; }
 .recent-item { display:flex; align-items:center; gap:12px; background:var(--surface); border-radius:12px; padding:14px; margin-bottom:8px; cursor:pointer; transition:background .2s; }
@@ -232,7 +238,7 @@ html, body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg)
 .milestone-line { flex:1; height:3px; background:var(--surface3); }
 .milestone-line.filled { background:linear-gradient(90deg,var(--accent),var(--accent2)); }
 .milestone-node { width:28px; height:28px; border-radius:50%; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-size:10px; flex-shrink:0; z-index:1; font-weight:700; }
-.milestone-node.reached { background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 2px 8px rgba(255,94,58,0.4); color:white; }
+.milestone-node.reached { background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 2px 8px rgba(var(--accent-rgb),0.4); color:white; }
 .collapse-header { display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:4px 0; }
 .collapse-header .section-title { margin:0; }
 .collapse-arrow { color:var(--text-dim); font-size:12px; padding:4px 8px; background:var(--surface2); border-radius:8px; }
@@ -258,7 +264,7 @@ html, body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg)
 .pr-form-row .form-group { flex:1; margin-bottom:0; }
 .pr-cat-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
 .pr-cat-chip { background:var(--surface2); border:2px solid transparent; border-radius:16px; padding:6px 12px; font-size:12px; font-weight:600; color:var(--text); cursor:pointer; font-family:inherit; transition:all .2s; }
-.pr-cat-chip.selected { border-color:var(--accent); background:rgba(255,94,58,0.15); color:var(--accent); }
+.pr-cat-chip.selected { border-color:var(--accent); background:rgba(var(--accent-rgb),0.15); color:var(--accent); }
 .profile-summary { display:flex; align-items:center; gap:16px; background:var(--surface); border-radius:var(--radius); padding:16px; margin-bottom:12px; }
 .profile-level-ring { position:relative; flex-shrink:0; }
 .profile-level-num { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--wellness); }
@@ -307,7 +313,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
 .rt-row { display:flex; gap:10px; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px 12px; padding:2px 16px; scroll-snap-type:x proximity; scroll-padding:0 16px; }
 .rt-row::-webkit-scrollbar { display:none; }
 .rt-card { position:relative; flex:0 0 172px; background:var(--surface); border-radius:var(--radius); padding:12px; display:flex; flex-direction:column; gap:6px; cursor:pointer; scroll-snap-align:start; border:1px solid transparent; }
-.rt-card.next { border-color:rgba(255,94,58,0.45); }
+.rt-card.next { border-color:rgba(var(--accent-rgb),0.45); }
 .rt-tag { font-size:9px; font-weight:700; letter-spacing:1.2px; color:var(--accent); }
 .rt-name { font-size:14px; font-weight:700; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:34px; }
 .rt-meta { font-size:11px; color:var(--text-dim); line-height:1.45; flex:1; }
@@ -319,7 +325,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
 .rt-empty .ic { font-size:28px; }
 .rt-empty .tx { flex:1; font-size:12px; color:var(--text-dim); line-height:1.4; }
 .rt-empty .tx b { display:block; color:var(--text); font-size:14px; margin-bottom:2px; }
-.resume-card { display:flex; align-items:center; gap:12px; background:linear-gradient(135deg,rgba(255,94,58,0.18),rgba(255,45,120,0.12)); border:1px solid rgba(255,94,58,0.5); border-radius:var(--radius); padding:12px 14px; margin-bottom:12px; cursor:pointer; }
+.resume-card { display:flex; align-items:center; gap:12px; background:linear-gradient(135deg,rgba(var(--accent-rgb),0.18),rgba(var(--accent2-rgb),0.12)); border:1px solid rgba(var(--accent-rgb),0.5); border-radius:var(--radius); padding:12px 14px; margin-bottom:12px; cursor:pointer; }
 .resume-card .tx { flex:1; min-width:0; font-size:12px; color:var(--text-dim); }
 .resume-card .tx b { display:block; color:var(--text); font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .resume-card button { background:var(--accent); border:none; color:#fff; border-radius:10px; padding:9px 14px; font-family:inherit; font-weight:700; font-size:12px; }
@@ -369,7 +375,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
 .gym-rest { text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); min-height:18px; margin-bottom:6px; font-variant-numeric:tabular-nums; }
 .gym-actions { display:flex; gap:8px; align-items:stretch; }
 .gym-sec { background:var(--surface2); border:none; color:var(--text-dim); border-radius:14px; padding:0 14px; font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; min-width:64px; }
-.gym-next { flex:1; height:66px; border:none; border-radius:16px; color:#fff; font-family:inherit; font-size:19px; font-weight:700; letter-spacing:1px; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 4px 20px rgba(255,94,58,0.35); cursor:pointer; touch-action:manipulation; }
+.gym-next { flex:1; height:66px; border:none; border-radius:16px; color:#fff; font-family:inherit; font-size:19px; font-weight:700; letter-spacing:1px; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 4px 20px rgba(var(--accent-rgb),0.35); cursor:pointer; touch-action:manipulation; }
 .gym-next:active { transform:scale(.98); }
 @media (max-height:680px) {
   .gym-name { font-size:30px; margin:8px 0 4px; } .gym-name.long { font-size:24px; }
@@ -411,6 +417,48 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
 .drive-uri { display:block; background:var(--surface2); border-radius:8px; padding:8px 10px; margin-top:4px; font-size:12px; color:var(--text); word-break:break-all; user-select:all; -webkit-user-select:all; }
 .set-stepper { display:flex; align-items:center; gap:10px; font-weight:700; }
 .set-stepper button { width:34px; height:34px; border-radius:10px; border:none; background:var(--surface2); color:var(--text); font-size:18px; font-family:inherit; cursor:pointer; }
+/* ═══ v2.1: themes, calendar, stats ═══ */
+.theme-block { padding:14px 16px; border-bottom:1px solid var(--surface2); }
+.theme-cap { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; }
+.seg { display:flex; background:var(--surface2); border-radius:12px; padding:3px; gap:2px; }
+.seg button { flex:1; border:none; background:none; color:var(--text-dim); font-family:inherit; font-size:13px; font-weight:600; padding:9px 4px; border-radius:9px; cursor:pointer; white-space:nowrap; }
+.seg button.active { background:var(--accent); color:#fff; }
+.seg-sm { background:var(--surface); padding:2px; border-radius:9px; }
+.seg-sm button { font-size:10px; padding:5px 8px; border-radius:7px; }
+.swatches { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; }
+.swatch { display:flex; flex-direction:column; align-items:center; gap:5px; background:none; border:none; color:var(--text-dim); font-family:inherit; font-size:10px; font-weight:600; padding:4px 0; cursor:pointer; }
+.swatch span { width:36px; height:36px; border-radius:50%; border:3px solid var(--surface); box-shadow:0 0 0 2px transparent; transition:box-shadow .2s, transform .2s; }
+.swatch.active { color:var(--text); }
+.swatch.active span { box-shadow:0 0 0 2px var(--text); transform:scale(1.06); }
+.cal-day { flex-direction:column; gap:2px; padding-top:3px; }
+.cal-dots { display:flex; gap:2px; height:4px; }
+.cal-dots i { width:4px; height:4px; border-radius:50%; }
+.cal-day.intensity-1 { background:rgba(var(--accent-rgb),0.26); }
+.cal-day.intensity-2 { background:rgba(var(--accent-rgb),0.42); }
+.cal-day.intensity-3 { background:rgba(var(--accent-rgb),0.6); }
+.cal-day.intensity-4 { background:linear-gradient(135deg,rgba(var(--accent-rgb),0.8),rgba(var(--accent2-rgb),0.65)); }
+.cal-day.intensity-3 .cal-dots i, .cal-day.intensity-4 .cal-dots i { box-shadow:0 0 0 1px rgba(0,0,0,0.25); }
+@keyframes calPop { 0% { transform:scale(.7); } 55% { transform:scale(1.18); } 100% { transform:scale(1); } }
+.cal-day.pop { animation:calPop .5s ease-out; }
+.cal-grid { margin-bottom:8px; }
+.cal-summary { text-align:center; font-size:12px; color:var(--text-dim); margin-bottom:12px; }
+.cal-summary b { color:var(--text); font-weight:700; }
+.stat-label { white-space:nowrap; letter-spacing:.6px; }
+.wk-chart { display:flex; align-items:flex-end; gap:6px; background:var(--surface); border-radius:var(--radius); padding:12px 10px 8px; margin-bottom:12px; }
+.wk-col { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.wk-val { font-size:9px; font-weight:700; color:var(--text-dim); height:12px; font-variant-numeric:tabular-nums; }
+.wk-bar { width:100%; height:72px; display:flex; align-items:flex-end; background:var(--surface2); border-radius:6px; overflow:hidden; }
+.wk-bar > div { width:100%; background:rgba(var(--accent-rgb),0.55); border-radius:6px; min-height:0; transition:height .4s; }
+.wk-col.cur .wk-bar > div { background:linear-gradient(180deg,var(--accent2),var(--accent)); }
+.wk-col.cur .wk-val, .wk-col.cur .wk-lab { color:var(--text); }
+.wk-lab { font-size:8px; font-weight:600; color:var(--text-dim); white-space:nowrap; }
+/* compact Quick Log so My Workouts and goals sit higher on the home screen */
+.category-card { display:flex; align-items:center; gap:8px; padding:12px 8px 10px 10px; }
+.category-card .card-icon { font-size:20px; margin-bottom:0; }
+.category-card .card-label { margin-bottom:0; line-height:1.15; }
+.category-card .card-sub { display:none; }
+.streak-dot.done { color:#fff; }
+.lift-name { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.2; }
 </style>
 </head>
 <body>
@@ -473,16 +521,17 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
         <div class="cal-nav"><button onclick="changeMonth(1)">▶</button></div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-summary" id="calSummary"></div>
       <div class="cal-selected-banner" id="calSelectedBanner">
         <span id="calSelectedLabel">📅 Select a date</span>
         <button class="add-for-date" onclick="addForSelectedDate()">+ Log Activity</button>
       </div>
-      <button class="export-btn" onclick="exportToCalendar()">
+      <div class="section-title">DAY DETAILS</div>
+      <div id="dayDetail"><div class="empty-state"><span class="empty-icon">📅</span><p>Tap a day to see activities</p></div></div>
+      <button class="export-btn" style="margin-top:12px" onclick="exportToCalendar()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         Export to Calendar (.ics)
       </button>
-      <div class="section-title">DAY DETAILS</div>
-      <div id="dayDetail"><div class="empty-state"><span class="empty-icon">📅</span><p>Tap a day to see activities</p></div></div>
     </div>
 
     <!-- STATS -->
@@ -498,10 +547,12 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
         <div class="stat-card"><div class="stat-number" id="statStreak">0</div><div class="stat-label"><span class="stat-icon">🔥</span> Streak</div></div>
       </div>
       <div class="stat-row">
-        <div class="stat-card"><div class="stat-number" id="statBestStreak">0</div><div class="stat-label"><span class="stat-icon">🏆</span> Best Streak</div></div>
-        <div class="stat-card"><div class="stat-number" id="statAvgPerWeek">0</div><div class="stat-label"><span class="stat-icon">📊</span> Avg / Week</div></div>
+        <div class="stat-card"><div class="stat-number" id="statBestStreak">0</div><div class="stat-label"><span class="stat-icon">🏆</span> Best</div></div>
+        <div class="stat-card"><div class="stat-number" id="statAvgPerWeek">0</div><div class="stat-label"><span class="stat-icon">📊</span> Per week</div></div>
         <div class="stat-card"><div class="stat-number" id="statTotalXP">0</div><div class="stat-label"><span class="stat-icon">⚡</span> Total XP</div></div>
       </div>
+      <div class="section-title-row"><div class="section-title">8 WEEKS</div><div class="seg seg-sm" id="wkSeg"><button data-k="min" onclick="setWeekChart('min')">Minutes</button><button data-k="n" onclick="setWeekChart('n')">Workouts</button><button data-k="vol" onclick="setWeekChart('vol')">Volume</button></div></div>
+      <div class="wk-chart" id="weekChart"></div>
       <div class="section-title">CATEGORY BREAKDOWN</div>
       <div id="breakdownContainer"></div>
       <div class="section-title">FOCUS BALANCE</div>
@@ -583,15 +634,15 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
       </div>
       <div class="section-title">APPEARANCE</div>
       <div class="settings-group">
-        <div class="settings-row" onclick="toggleTheme()">
-          <div class="settings-row-left">
-            <span class="settings-icon" id="themeIcon">🌙</span>
-            <div>
-              <div class="settings-label">Theme</div>
-              <div class="settings-sub" id="themeSub">Dark mode</div>
-            </div>
+        <div class="theme-block">
+          <div class="theme-cap">Mode</div>
+          <div class="seg" id="modeSeg">
+            <button data-mode="dark" onclick="setMode('dark')">🌙 Dark</button>
+            <button data-mode="black" onclick="setMode('black')">⚫ Black</button>
+            <button data-mode="light" onclick="setMode('light')">☀️ Light</button>
           </div>
-          <div class="theme-toggle" id="themeToggle"><div class="theme-toggle-thumb"></div></div>
+          <div class="theme-cap" style="margin-top:14px">Colour</div>
+          <div class="swatches" id="accentRow"></div>
         </div>
         <div class="settings-row" onclick="toggleAutoLog()">
           <div class="settings-row-left">
@@ -655,7 +706,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
           <div><div class="settings-label">Send Feedback</div><div class="settings-sub">Email suggestions or bug reports</div></div>
         </a>
       </div>
-      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.0 — Reach your goals 🚀</div>
+      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.1 — Reach your goals 🚀</div>
     </div>
   </div>
 
@@ -950,7 +1001,7 @@ let toastQ=[],toastBusy=false;
 function showToast(msg,type){toastQ.push([msg,type]);if(!toastBusy)nextToast()}
 function nextToast(){const n=toastQ.shift();if(!n){toastBusy=false;return}toastBusy=true;const t=document.getElementById('toast');t.textContent=n[0];t.className='toast'+(n[1]==='achievement'?' achievement-toast':'');requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));setTimeout(()=>{t.classList.remove('show');setTimeout(nextToast,320)},toastQ.length?1700:2800)}
 
-function switchView(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('viewContainer').scrollTop=0;if(id==='calendarView'){if(!window._calDateOverride)selectedCalDate=toDateStr(new Date());window._calDateOverride=false;renderCalendar();showDay(selectedCalDate)};if(id==='statsView')renderStats();if(id==='achieveView')renderAchievements();if(id==='homeView'){renderStreakWeek();renderWeeklyGoals()}if(id==='settingsView'){updateThemeUI();updateAutoLogUI();updateTrainingUI();updateDriveUI()}}
+function switchView(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('viewContainer').scrollTop=0;if(id==='calendarView'){if(!window._calDateOverride)selectedCalDate=toDateStr(new Date());window._calDateOverride=false;renderCalendar();showDay(selectedCalDate)};if(id==='statsView'){renderStats();renderWeekChart()}if(id==='achieveView')renderAchievements();if(id==='homeView'){renderStreakWeek();renderWeeklyGoals()}if(id==='settingsView'){updateThemeUI();updateAutoLogUI();updateTrainingUI();updateDriveUI()}}
 
 function renderStreakWeek(){const c=document.getElementById('streakWeek');const labels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const today=new Date();const sow=new Date(today);sow.setDate(today.getDate()-today.getDay());const ad=new Set(data.activities.map(a=>dateKey(a.date)));let h='';for(let i=0;i<7;i++){const d=new Date(sow);d.setDate(sow.getDate()+i);const ds=toDateStr(d);const done=ad.has(ds);const isT=ds===toDateStr(today);const isF=d>today;h+=`<div class="streak-day" onclick="goToCalDate('${ds}')" style="cursor:pointer"><div class="streak-day-label">${labels[i]}</div><div class="streak-dot ${done?'done':''}" style="${isT&&!done?'border:2px solid var(--accent)':''}">${done?'✓':isF?'':'·'}</div></div>`}c.innerHTML=h;renderHomeExtras()}
 function goToCalDate(ds){const d=new Date(ds+'T00:00:00');calMonth=d.getMonth();calYear=d.getFullYear();selectedCalDate=ds;window._calDateOverride=true;const calBtn=document.querySelectorAll('.nav-item')[1];switchView('calendarView',calBtn);showDay(ds)}
@@ -1226,8 +1277,7 @@ if(editingId){
   data.activities[idx].xp=calcXP(selectedDuration)+xpExtra;
   saveStore(data);closeLogModal();editingId=null;
   showToast('Activity updated ✏️');
-  renderRecent();renderStreakWeek();renderWeeklyGoals();
-  if(selectedCalDate)showDay(selectedCalDate);
+  refreshViews(data.activities[idx].date);
   return;
 }
 // NEW MODE
@@ -1237,17 +1287,64 @@ const name=baseName||(isCombo?selectedCats.map(c=>CATEGORIES[c].label).join(' + 
 const act={id:uid(),category:selectedCats[0],categories:[...selectedCats],name:name,duration:selectedDuration,date:date,notes:notes,xp:xp,logged:new Date().toISOString()};
 data.activities.push(act);closeLogModal();finalizeNew(act)}
 
-function renderRecent(){const l=document.getElementById('recentList');const r=[...data.activities].reverse().slice(0,10);if(!r.length){l.innerHTML='<div class="empty-state"><span class="empty-icon">🏋️</span><p>No activities yet. Tap a category to start!</p></div>';return}l.innerHTML=r.map(a=>{const cats=getCats(a);const c=CATEGORIES[cats[0]]||CATEGORIES.other;const n=Math.min(cats.length,6);const icons=cats.slice(0,6).map(k=>`<span class="ri-em">${(CATEGORIES[k]||CATEGORIES.other).icon}</span>`).join('');return`<div class="recent-item" onclick="editActivity('${a.id}')"><div class="recent-icon ri-count-${n}" style="background:${c.color}22">${icons}</div><div class="recent-info"><div class="recent-title">${esc(a.name)}</div><div class="recent-meta">${fmtDay(a.date)} · ${a.duration} min${a.session?' · '+a.session.sets.filter(x=>!x.skip&&x.kind!=='note').length+' sets'+(a.session.prs?' · 🏆 '+a.session.prs:''):''}</div></div><div class="recent-xp">+${a.xp} XP</div></div>`}).join('')}
+function renderRecent(){const l=document.getElementById('recentList');const r=data.activities.map((a,i)=>[a,i]).sort((x,y)=>{const dx=dateKey(x[0].date),dy=dateKey(y[0].date);return dx<dy?1:dx>dy?-1:y[1]-x[1]}).slice(0,10).map(x=>x[0]);if(!r.length){l.innerHTML='<div class="empty-state"><span class="empty-icon">🏋️</span><p>No activities yet. Tap a category to start!</p></div>';return}l.innerHTML=r.map(a=>{const cats=getCats(a);const c=CATEGORIES[cats[0]]||CATEGORIES.other;const n=Math.min(cats.length,6);const icons=cats.slice(0,6).map(k=>`<span class="ri-em">${(CATEGORIES[k]||CATEGORIES.other).icon}</span>`).join('');return`<div class="recent-item" onclick="editActivity('${a.id}')"><div class="recent-icon ri-count-${n}" style="background:${c.color}22">${icons}</div><div class="recent-info"><div class="recent-title">${esc(a.name)}</div><div class="recent-meta">${fmtDay(a.date)} · ${a.duration} min${a.session?' · '+a.session.sets.filter(x=>!x.skip&&x.kind!=='note').length+' sets'+(a.session.prs?' · 🏆 '+a.session.prs:''):''}</div></div><div class="recent-xp">+${a.xp} XP</div></div>`}).join('')}
 
 function changeMonth(dir){calMonth+=dir;if(calMonth<0){calMonth=11;calYear--}if(calMonth>11){calMonth=0;calYear++}selectedCalDate=null;renderCalendar();document.getElementById('dayDetail').innerHTML='<div class="empty-state"><span class="empty-icon">📅</span><p>Tap a day to see activities</p></div>'}
-function renderCalendar(){const mn=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];document.getElementById('calMonth').textContent=mn[calMonth]+' '+calYear;const g=document.getElementById('calGrid');const dl=['S','M','T','W','T','F','S'];let h=dl.map(d=>`<div class="cal-day-label">${d}</div>`).join('');const fd=new Date(calYear,calMonth,1).getDay();const dim=new Date(calYear,calMonth+1,0).getDate();const today=toDateStr(new Date());const dc={};data.activities.forEach(a=>{if(a.date.startsWith(calYear+'-'+String(calMonth+1).padStart(2,'0')))dc[a.date]=(dc[a.date]||0)+1});for(let i=0;i<fd;i++)h+='<div class="cal-day empty"></div>';for(let d=1;d<=dim;d++){const ds=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const cnt=dc[ds]||0;let cls='cal-day';if(ds===today)cls+=' today';if(ds===selectedCalDate)cls+=' selected-date';if(cnt>0){cls+=' has-activity';if(cnt>=4)cls+=' intensity-4';else if(cnt>=3)cls+=' intensity-3';else if(cnt>=2)cls+=' intensity-2';else cls+=' intensity-1'}h+=`<div class="${cls}" onclick="selectCalDay('${ds}')">${d}</div>`}g.innerHTML=h;updateCalBanner()}
+let calPop=null;
+function renderCalendar(){
+  const mn=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  document.getElementById('calMonth').textContent=mn[calMonth]+' '+calYear;
+  const pre=calYear+'-'+String(calMonth+1).padStart(2,'0');
+  const days={};let acts=0,mins=0;
+  data.activities.forEach(a=>{const k=dateKey(a.date);if(!k.startsWith(pre))return;const d=days[k]=days[k]||{n:0,cats:[]};d.n++;acts++;mins+=a.duration||0;getCats(a).forEach(c=>{if(CATEGORIES[c]&&!d.cats.includes(c))d.cats.push(c)})});
+  let h=['S','M','T','W','T','F','S'].map(d=>`<div class="cal-day-label">${d}</div>`).join('');
+  const fd=new Date(calYear,calMonth,1).getDay(),dim=new Date(calYear,calMonth+1,0).getDate(),today=toDateStr(new Date());
+  for(let i=0;i<fd;i++)h+='<div class="cal-day empty"></div>';
+  for(let d=1;d<=dim;d++){
+    const ds=pre+'-'+String(d).padStart(2,'0');const day=days[ds];let cls='cal-day';
+    if(ds===today)cls+=' today';if(ds===selectedCalDate)cls+=' selected-date';
+    if(day)cls+=' has-activity intensity-'+Math.min(day.n,4);
+    if(ds===calPop)cls+=' pop';
+    h+=`<div class="${cls}" onclick="selectCalDay('${ds}')"><span>${d}</span><span class="cal-dots">${day?day.cats.slice(0,4).map(c=>`<i style="background:${CATEGORIES[c].color}"></i>`).join(''):''}</span></div>`;
+  }
+  calPop=null;
+  document.getElementById('calGrid').innerHTML=h;
+  const ad=Object.keys(days).length;
+  document.getElementById('calSummary').innerHTML=ad?`<b>${ad}</b> active day${ad===1?'':'s'} · <b>${acts}</b> workout${acts===1?'':'s'} · <b>${mins>=60?Math.floor(mins/60)+'h '+(mins%60?mins%60+'m':''):mins+'m'}</b>`:'No workouts logged this month yet';
+  updateCalBanner();
+}
+// One place that redraws whatever is on screen after data changes — this is
+// what the calendar was missing when a workout was added from it.
+function refreshViews(changedDate){
+  renderRecent();renderStreakWeek();renderWeeklyGoals();
+  const on=id=>document.getElementById(id).classList.contains('active');
+  if(on('calendarView')){
+    if(changedDate){selectedCalDate=changedDate;const d=new Date(changedDate+'T12:00:00');calYear=d.getFullYear();calMonth=d.getMonth();calPop=changedDate}
+    renderCalendar();if(selectedCalDate)showDay(selectedCalDate);
+  }
+  if(on('statsView')){renderStats();renderWeekChart()}
+  if(on('achieveView'))renderAchievements();
+}
 function selectCalDay(ds){selectedCalDate=ds;renderCalendar();showDay(ds)}
 function updateCalBanner(){const b=document.getElementById('calSelectedBanner');if(selectedCalDate){const d=new Date(selectedCalDate+'T12:00:00');document.getElementById('calSelectedLabel').textContent='📅 '+d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});b.classList.add('show')}else{b.classList.remove('show')}}
 function addForSelectedDate(){if(selectedCalDate)openLogModal(selectedCalDate)}
 function showDay(ds){const acts=data.activities.filter(a=>a.date===ds);const d=document.getElementById('dayDetail');if(!acts.length){d.innerHTML='<div class="empty-state"><span class="empty-icon">😴</span><p>No activities on this day</p></div>';return}d.innerHTML=acts.map(a=>{const cats=getCats(a);const icons=cats.map(k=>(CATEGORIES[k]||CATEGORIES.other).icon).join('');return`<div class="day-wrap"><div class="day-activity"><div class="day-activity-icon">${icons}</div><div class="day-activity-info"><div class="day-activity-name">${esc(a.name)}</div><div class="day-activity-meta">${a.duration} min · +${a.xp} XP${a.notes?' · '+esc(a.notes):''}</div></div><div class="day-activity-actions"><button class="day-activity-edit" onclick="editActivity('${a.id}')" aria-label="Edit">✏️</button><button class="day-activity-del" onclick="deleteActivity('${a.id}')" aria-label="Delete">✕</button></div></div>${sessionDetailHTML(a)}</div>`}).join('')}
-function deleteActivity(id){if(!confirm('Delete this activity?'))return;data.activities=data.activities.filter(a=>a.id!==id);saveStore(data);renderRecent();renderStreakWeek();renderWeeklyGoals();renderCalendar();if(selectedCalDate)showDay(selectedCalDate);showToast('Activity deleted')}
+function deleteActivity(id){if(!confirm('Delete this activity?'))return;data.activities=data.activities.filter(a=>a.id!==id);saveStore(data);refreshViews();showToast('Activity deleted')}
 
 function setStatsPeriod(p,btn){statsPeriod=p;document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderStats()}
+let weekChartKey='min';
+function setWeekChart(k){weekChartKey=k;renderWeekChart()}
+function renderWeekChart(){
+  const el=document.getElementById('weekChart');if(!el)return;
+  document.querySelectorAll('#wkSeg button').forEach(b=>b.classList.toggle('active',b.dataset.k===weekChartKey));
+  const start=new Date();start.setHours(12,0,0,0);start.setDate(start.getDate()-start.getDay()-49);
+  const wk=[];for(let i=0;i<8;i++){const d=new Date(start);d.setDate(d.getDate()+i*7);wk.push({k:toDateStr(d),d:d,min:0,n:0,vol:0})}
+  const ix={};wk.forEach(w=>ix[w.k]=w);
+  data.activities.forEach(a=>{const w=ix[weekKey(a.date)];if(!w)return;w.min+=a.duration||0;w.n++;w.vol+=(a.session&&a.session.volume)||0});
+  const mx=Math.max(1,...wk.map(w=>w[weekChartKey]));
+  const fmt=v=>weekChartKey==='vol'?(v>=1000?(v/1000).toFixed(v>=10000?0:1)+'k':v):v;
+  el.innerHTML=wk.map((w,i)=>`<div class="wk-col${i===7?' cur':''}"><div class="wk-val">${w[weekChartKey]?fmt(w[weekChartKey]):''}</div><div class="wk-bar"><div style="height:${Math.round(w[weekChartKey]/mx*100)}%"></div></div><div class="wk-lab">${i===7?'Now':w.d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div></div>`).join('');
+}
 function getFilteredActivities(){const n=new Date();if(statsPeriod==='week')return data.activities.filter(a=>new Date(a.date)>=new Date(n.getTime()-7*864e5));if(statsPeriod==='month')return data.activities.filter(a=>new Date(a.date)>=new Date(n.getTime()-30*864e5));return[...data.activities]}
 function renderStats(){const f=getFilteredActivities();const tm=f.reduce((s,a)=>s+a.duration,0);document.getElementById('statWorkouts').textContent=f.length;document.getElementById('statMinutes').textContent=tm;document.getElementById('statStreak').textContent=getStreak(data);document.getElementById('statBestStreak').textContent=data.bestStreak||getStreak(data);document.getElementById('statTotalXP').textContent=getTotalXP(data);if(data.activities.length>0){const dates=data.activities.map(a=>new Date(a.date));const earliest=new Date(Math.min(...dates));const weeks=Math.max(1,Math.ceil((Date.now()-earliest.getTime())/(7*864e5)));document.getElementById('statAvgPerWeek').textContent=Math.round(data.activities.length/weeks*10)/10}else{document.getElementById('statAvgPerWeek').textContent='0'}
 // Donut chart
@@ -1434,25 +1531,27 @@ function importData(){document.getElementById('importFile').click()}
 function handleImport(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=function(ev){try{const imp=JSON.parse(ev.target.result);if(imp.activities){data=imp;if(!data.personalBests)data.personalBests=[];if(!data.customGoals)data.customGoals=[];if(!data.routines)data.routines=[];if(!data.unlockedAchievements)data.unlockedAchievements=[];saveStore(data);renderRecent();renderStreakWeek();renderWeeklyGoals();renderPRs();const prCount=(data.personalBests||[]).length;showToast('Imported '+data.activities.length+' activities'+(prCount?' & '+prCount+' PRs':'')+'!')}else showToast('Invalid file')}catch(err){showToast('Error reading file')}};r.readAsText(f);e.target.value=''}
 function clearAllData(){if(!confirm('Delete ALL data? Cannot be undone!'))return;data={activities:[],unlockedAchievements:[],bestStreak:0,customGoals:[],goalsSeeded:false,routines:[]};clearActive();saveStore(data);renderRecent();renderStreakWeek();renderWeeklyGoals();showToast('All data cleared')}
 
-// ─── THEME ───
-function toggleTheme(){
-  const isLight=document.documentElement.classList.toggle('light-mode');
-  localStorage.setItem('reach_theme',isLight?'light':'dark');
-  document.querySelector('meta[name="theme-color"]').content=isLight?'#f5f5f8':'#0a0a0f';
-  updateThemeUI();
+// ─── THEME: a mode (dark / true black / light) plus an accent colour ───
+const MODES={dark:'#0a0a0f',black:'#000000',light:'#f5f5f8'};
+const ACCENTS=[['ember','Ember','#ff5e3a','#ff2d78'],['ocean','Ocean','#2f80ff','#06b6d4'],['forest','Forest','#16a765','#14b8a6'],['violet','Violet','#8b5cf6','#d946ef'],['crimson','Crimson','#ef4444','#be185d'],['slate','Slate','#64748b','#94a3b8']];
+function getMode(){const m=localStorage.getItem('reach_theme');return MODES[m]?m:'dark'}
+function getAccent(){const a=localStorage.getItem('reach_accent');return ACCENTS.some(x=>x[0]===a)?a:'ember'}
+function applyTheme(){
+  const m=getMode(),a=getAccent(),h=document.documentElement;
+  h.classList.toggle('light-mode',m==='light');h.classList.toggle('black-mode',m==='black');
+  if(a==='ember')h.removeAttribute('data-accent');else h.setAttribute('data-accent',a);
+  document.querySelector('meta[name="theme-color"]').content=MODES[m];
 }
+function setMode(m){localStorage.setItem('reach_theme',m);applyTheme();updateThemeUI()}
+function setAccent(a){localStorage.setItem('reach_accent',a);applyTheme();updateThemeUI()}
+function toggleTheme(){setMode(getMode()==='light'?'dark':'light')}
 function updateThemeUI(){
-  const isLight=document.documentElement.classList.contains('light-mode');
-  document.getElementById('themeIcon').textContent=isLight?'☀️':'🌙';
-  document.getElementById('themeSub').textContent=isLight?'Light mode':'Dark mode';
-  const toggle=document.getElementById('themeToggle');
-  if(isLight)toggle.classList.add('active');else toggle.classList.remove('active');
+  const m=getMode(),a=getAccent();
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  const row=document.getElementById('accentRow');
+  if(row)row.innerHTML=ACCENTS.map(x=>`<button class="swatch${x[0]===a?' active':''}" onclick="setAccent('${x[0]}')" aria-label="${x[1]} colour" aria-pressed="${x[0]===a}"><span style="background:linear-gradient(135deg,${x[2]},${x[3]})"></span>${x[1]}</button>`).join('');
 }
-// Init theme from saved preference
-(function(){
-  const saved=localStorage.getItem('reach_theme');
-  if(saved==='light'){document.documentElement.classList.add('light-mode');document.querySelector('meta[name="theme-color"]').content='#f5f5f8'}
-})();
+applyTheme();
 
 // ─── AUTO-LOG / QUICK LAUNCH ───
 function toggleAutoLog(){
@@ -1972,7 +2071,7 @@ function finalizeNew(act){
   if(lA.level>lB.level)showToast(`🎉 LEVEL UP! Level ${lA.level} — ${lA.name}`,'achievement');
   const ws=getWeekStreak(data);if(ws>wsBefore&&ws>=2)showToast(`📅 ${ws}-week streak — best yet!`,'achievement');
   newA.forEach(a=>showToast(`🏆 ${a.name} — ${a.desc}`,'achievement'));
-  renderRecent();renderStreakWeek();renderWeeklyGoals();
+  refreshViews(dateKey(act.date));
 }
 
 // ─── HOME EXTRAS: XP strip, weekly chip, routines ───
@@ -1987,6 +2086,7 @@ function renderHomeExtras(){
 }
 
 // ─── PROFILE: lifetime volume + per-lift progress ───
+let strengthOpen=false;
 const VOLUME_MARKS=[10000,25000,50000,100000,250000,500000,1000000];
 function renderStrength(){
   const U=unitLabel();const vol=sessStats(data).vol;
@@ -2013,7 +2113,8 @@ function renderStrength(){
     const hist=x.sessions.slice(-5).reverse().map(s=>`<div class="sess-line"><span>${new Date(s.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span><span>${s.sets.map(z=>setLabel(z)+(z.pr?'🏆':'')).join(' · ')}</span></div>`).join('');
     return{date:x.sessions[x.sessions.length-1].date,html:`<div class="lift" onclick="this.classList.toggle('open')"><div class="lift-top"><div class="lift-info"><div class="lift-name">${esc(x.name)}</div><div class="lift-sub">${x.sessions.length} session${x.sessions.length===1?'':'s'} · last ${fmtDay(x.sessions[x.sessions.length-1].date).toLowerCase()}</div></div>${spark}<div><div class="lift-best">${bestTxt}</div><div class="lift-delta${d>0?' up':''}">${tops.length<2?(weighted?U+' best':'best'):d>0?'▲ +'+fmtW(d)+dUnit:d<0?'▼ '+fmtW(d)+dUnit:'— steady'}</div></div></div><div class="lift-hist">${hist}</div></div>`};
   }).filter(Boolean).sort((a,b)=>a.date<b.date?1:-1);
-  document.getElementById('strengthList').innerHTML=rows.length?rows.map(r=>r.html).join(''):'<div class="pr-empty">📈 Finish a guided workout and every lift shows up here with its trend.</div>';
+  const shown=strengthOpen?rows:rows.slice(0,4);
+  document.getElementById('strengthList').innerHTML=rows.length?shown.map(r=>r.html).join('')+(rows.length>4?`<button class="imp-ghost" style="width:100%" onclick="strengthOpen=!strengthOpen;renderStrength()">${strengthOpen?'Show fewer ▲':'Show all '+rows.length+' lifts ▼'}</button>`:''):'<div class="pr-empty">📈 Finish a guided workout and every lift shows up here with its trend.</div>';
 }
 function sessionDetailHTML(a){
   const x=a.session;if(!x||!x.sets)return'';

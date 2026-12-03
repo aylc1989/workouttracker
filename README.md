@@ -6,6 +6,7 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 
 ### Guided Workouts (v2)
 - **Import from your trainer**: tap **+** next to *My Workouts*, paste the plan as text (or upload a `.txt`), check the preview, save. Headings like `WORKOUT A`, `Superset A (3 rounds)`, `Warm-up:`, `Finisher:` and lines like `A1. Goblet Squats: 10-12 reps`, `Plank: 30-45 seconds`, `Bench Press 4x8` are understood. One paste can hold several workouts.
+- **Workout carousel**: swipe the Up Next card left or right to pick a workout; the Start button stays put and starts whichever one is showing. The list button beside **+** opens all workouts with a search box that matches workout names and the exercises inside them.
 - **Gym mode**: tap **▶ START**. One set per screen in superset order, with the target, what you did last time, big − / + buttons for weight and reps, and one **DONE · NEXT** button. Timed steps get a timer. The screen stays awake.
 - **Pause and resume**: progress is saved on every tap. Close the app mid-workout and a **RESUME** card is waiting on the home screen.
 - **☰ step list**: jump to any set if a machine is taken, or skip a step.

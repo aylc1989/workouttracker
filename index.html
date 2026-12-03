@@ -593,6 +593,24 @@ a.bw-goal { color:var(--accent); font-size:13px; font-weight:700; }
 .backup-banner .backup-btn { flex-shrink:0; padding:8px 12px; }
 .backup-banner .backup-dismiss { flex-shrink:0; padding:6px 2px; }
 html.light-mode .xp-lv { color:#c48a00; }
+/* ═══ v2.6: workout carousel + list ═══ */
+.hdr-btns { display:flex; gap:6px; }
+.up-card { padding:0; overflow:hidden; gap:0; }
+.up-track { flex:1; min-width:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:none; }
+.up-track::-webkit-scrollbar { display:none; }
+.up-slide { flex:0 0 100%; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; padding:12px 8px 12px 14px; cursor:pointer; }
+.up-card .up-go { margin:12px 12px 12px 4px; }
+.up-dots { display:flex; justify-content:center; gap:2px; margin:6px 0 0; }
+.up-dots button { width:22px; height:18px; border:none; background:none; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.up-dots button::after { content:''; width:6px; height:6px; border-radius:3px; background:var(--surface3); transition:width .25s, background .25s; }
+.up-dots button.on::after { width:18px; background:var(--accent); }
+.rl-row { display:flex; align-items:center; gap:10px; background:var(--surface2); border-radius:12px; padding:12px 10px 12px 14px; margin-bottom:6px; cursor:pointer; }
+.rl-info { flex:1; min-width:0; }
+.rl-name { font-size:15px; font-weight:700; }
+.rl-next { font-size:9px; font-weight:700; letter-spacing:1px; color:var(--accent); vertical-align:2px; margin-left:4px; }
+.rl-meta { font-size:11px; color:var(--text-dim); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rl-match { font-size:11px; color:var(--accent); margin-top:3px; font-weight:600; }
+.rl-go { flex-shrink:0; width:44px; height:44px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:16px; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -612,7 +630,7 @@ html.light-mode .xp-lv { color:#c48a00; }
       <div class="resume-card" id="resumeCard" style="display:none" onclick="resumeGym()"></div>
       <div class="section-title-row">
         <div class="section-title">MY WORKOUTS</div>
-        <button class="add-goal-btn" onclick="openImport()" aria-label="Import a workout">+</button>
+        <div class="hdr-btns"><button class="add-goal-btn" id="rtListBtn" onclick="openRoutineList()" aria-label="All workouts" style="display:none"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/></svg></button><button class="add-goal-btn" onclick="openImport()" aria-label="Import a workout">+</button></div>
       </div>
       <div id="routineRow"></div>
       <div class="section-title">TODAY</div>
@@ -874,7 +892,7 @@ html.light-mode .xp-lv { color:#c48a00; }
           <div><div class="settings-label">Send Feedback</div><div class="settings-sub">Email suggestions or bug reports</div></div>
         </a>
       </div>
-      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.5 — Reach your goals 🚀</div>
+      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.6 — Reach your goals 🚀</div>
     </div>
   </div>
 
@@ -1124,6 +1142,17 @@ html.light-mode .xp-lv { color:#c48a00; }
     <div class="form-group"><label class="form-label">Goal (<span id="bgUnit">lb</span>)</label><input type="text" inputmode="decimal" class="form-input" id="bgVal" placeholder="e.g. 175"></div>
     <button class="btn-save" onclick="saveBodyGoal()">SAVE GOAL 🎯</button>
     <button class="imp-ghost danger" id="bgRemove" style="width:100%;margin-top:8px;display:none" onclick="removeBodyGoal()">Remove goal</button>
+  </div>
+</div>
+
+<!-- ALL WORKOUTS -->
+<div class="modal-overlay" id="routineListModal" onclick="if(event.target===this)closeSheet('routineListModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">ALL WORKOUTS</div>
+    <input type="search" class="form-input" id="rlSearch" placeholder="Search by workout or exercise" autocomplete="off" oninput="renderRoutineList()" style="margin:10px 0 12px">
+    <div id="rlList"></div>
+    <button class="imp-ghost" style="width:100%;margin-top:6px" onclick="closeSheet('routineListModal');openImport()">＋ Import another workout</button>
   </div>
 </div>
 
@@ -2047,6 +2076,27 @@ function deleteRoutine(){
   if(!confirm('Delete "'+r.name+'"? Workouts you already logged with it are kept.'))return;
   data.routines=data.routines.filter(x=>x.id!==sheetRoutineId);saveStore(data);closeSheet('routineSheet');renderRoutines();showToast('Workout deleted');
 }
+let upOrder=[],upIdx=0,upTick=null;
+function upMark(){
+  document.querySelectorAll('#upDots button').forEach((b,i)=>b.classList.toggle('on',i===upIdx));
+  const r=(data.routines||[]).find(x=>x.id===upOrder[upIdx]);const g=document.getElementById('upGo');
+  if(g&&r)g.setAttribute('aria-label','Start '+splitName(r.name)[0]);
+}
+function upOnScroll(){if(upTick)return;upTick=requestAnimationFrame(()=>{upTick=null;const t=document.getElementById('upTrack');if(!t)return;const i=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));if(i!==upIdx){upIdx=i;upMark()}})}
+function upGoTo(i){const t=document.getElementById('upTrack');if(t)t.scrollTo({left:i*t.clientWidth,behavior:'smooth'})}
+// ─── ALL WORKOUTS (searchable list) ───
+function openRoutineList(){document.getElementById('rlSearch').value='';renderRoutineList();openSheet('routineListModal')}
+function renderRoutineList(){
+  const q=document.getElementById('rlSearch').value.trim().toLowerCase();
+  const rs=(data.routines||[]).slice().sort((a,b)=>upOrder.indexOf(a.id)-upOrder.indexOf(b.id));
+  const hit=r=>!q||r.name.toLowerCase().includes(q)||r.blocks.some(b=>b.items.some(it=>it.name.toLowerCase().includes(q)));
+  const list=rs.filter(hit);
+  document.getElementById('rlList').innerHTML=list.length?list.map(r=>{const nm=splitName(r.name),ld=lastDone(r.id);
+    const match=q&&!r.name.toLowerCase().includes(q)?r.blocks.flatMap(b=>b.items).find(it=>it.name.toLowerCase().includes(q)):null;
+    const sets=buildSteps(r).filter(x=>x.kind==='reps').length;
+    return`<div class="rl-row" onclick="closeSheet('routineListModal');openRoutineSheet('${r.id}')"><div class="rl-info"><div class="rl-name">${esc(nm[0])}${r.id===upOrder[0]?' <span class="rl-next">UP NEXT</span>':''}</div><div class="rl-meta">${nm[1]?esc(nm[1])+' · ':''}${sets} sets · ${ld?'last '+fmtDay(ld).toLowerCase():'not done yet'}</div>${match?`<div class="rl-match">Includes ${esc(match.name)}</div>`:''}</div><button class="rl-go" onclick="event.stopPropagation();closeSheet('routineListModal');startRoutine('${r.id}')" aria-label="Start ${esc(nm[0])}">▶</button></div>`}).join('')
+    :`<div class="empty-state" style="padding:20px"><p>No workout matches “${esc(q)}”.</p></div>`;
+}
 function splitName(n){const m=String(n).match(/^(.{2,}?)\s+[—–-]\s+(.+)$/);return m?[m[1],m[2]]:[n,'']}
 function renderRoutines(){
   const rs=data.routines||[];const act=loadActive();
@@ -2065,12 +2115,16 @@ function renderRoutines(){
   let nextId=null;
   if(rs.length>1){nextId=rs.map((r,i)=>({id:r.id,d:lastDone(r.id)||'',i:i})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.i-b.i)[0].id}
   const ordered=nextId?[rs.find(r=>r.id===nextId)].concat(rs.filter(r=>r.id!==nextId)):rs;
-  const r=ordered[0],nm=splitName(r.name);
-  const lifts=new Set();r.blocks.forEach(b=>b.items.forEach(it=>{if(it.kind==='reps')lifts.add(exKey(it.name))}));
-  const sets=buildSteps(r).filter(x=>x.kind==='reps').length,ld=lastDone(r.id);
+  upOrder=ordered.map(r=>r.id);
+  document.getElementById('rtListBtn').style.display=rs.length>1?'':'none';
+  const slide=(r,i)=>{const nm=splitName(r.name);
+    const lifts=new Set();r.blocks.forEach(b=>b.items.forEach(it=>{if(it.kind==='reps')lifts.add(exKey(it.name))}));
+    const sets=buildSteps(r).filter(x=>x.kind==='reps').length,ld=lastDone(r.id);
+    return`<div class="up-slide" onclick="openRoutineSheet('${r.id}')"><div class="rt-tag">${i===0?'UP NEXT':'WORKOUT '+(i+1)+' OF '+ordered.length}</div><div class="up-name">${esc(nm[0])}</div>${nm[1]?`<div class="up-sub">${esc(nm[1])}</div>`:''}<div class="up-meta">${lifts.size} lifts · ${sets} sets · ${ld?'last '+fmtDay(ld).toLowerCase():'not done yet'}</div></div>`};
   row.className='';
-  row.innerHTML=`<div class="up-card" onclick="openRoutineSheet('${r.id}')"><div class="up-info"><div class="rt-tag">UP NEXT</div><div class="up-name">${esc(nm[0])}</div>${nm[1]?`<div class="up-sub">${esc(nm[1])}</div>`:''}<div class="up-meta">${lifts.size} lifts · ${sets} sets · ${ld?'last '+fmtDay(ld).toLowerCase():'not done yet'}</div></div><button class="up-go" onclick="event.stopPropagation();startRoutine('${r.id}')" aria-label="Start ${esc(nm[0])}">▶<span>START</span></button></div>`+
-    (ordered.length>1?`<div class="up-others"><span>Or</span>${ordered.slice(1).map(o=>`<button onclick="openRoutineSheet('${o.id}')">${esc(splitName(o.name)[0])} ›</button>`).join('')}</div>`:'');
+  row.innerHTML=`<div class="up-card"><div class="up-track" id="upTrack" onscroll="upOnScroll()">${ordered.map(slide).join('')}</div><button class="up-go" id="upGo" onclick="event.stopPropagation();startRoutine(upOrder[upIdx]||upOrder[0])">▶<span>START</span></button></div>`+
+    (ordered.length>1?`<div class="up-dots" id="upDots">${ordered.map((r,i)=>`<button aria-label="Show ${esc(splitName(r.name)[0])}" onclick="upGoTo(${i})"></button>`).join('')}</div>`:'');
+  upIdx=0;upMark();
 }
 
 // ─── EXERCISE HISTORY (derived from saved sessions) ───

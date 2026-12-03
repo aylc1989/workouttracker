@@ -25,6 +25,13 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 - **Multi-category sessions** — select multiple categories (e.g. Cardio + Upper Body) and time splits evenly between them
 - **Duration presets**: 15, 30, 45, 60, 90, 120 minutes
 
+### Body Weight (v2.4)
+- **Home card** with your latest weigh-in, the change over 30 days, a 30-day sparkline and how far you are from your goal.
+- **Body Weight screen**: a 7-day average trend line over your daily weigh-ins (the average smooths out water-weight swings), changes over 7 days / 30 days / since you started, an optional goal line, and 30D / 90D / 1Y / All ranges.
+- **Log weight** with big ±1 and ±0.1 buttons, prefilled with your last weigh-in. One entry per day; logging the same day again updates it. Back-date by changing the date.
+- Uses the lb / kg setting; switching units converts your history.
+- Three weigh-in achievements and a toast when you reach your goal.
+
 ### Nutrition (v2.2)
 - **Today's Fuel** card on the home screen; tap it for the full day view with a calorie ring, protein / carbs / fat bars, each meal, and a 7-day chart.
 - **Log food by hand** (name, kcal, P, C, F) or tap **Log again** on something you've had before.

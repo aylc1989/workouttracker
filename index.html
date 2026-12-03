@@ -523,6 +523,40 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
 .fi-nums input:focus { border-color:var(--accent); }
 .fi-nums span { display:block; font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-dim); margin-top:3px; }
 #foodText { min-height:56px; }
+/* ═══ v2.4: body weight ═══ */
+.bw-u { font-size:15px; color:var(--text-dim); letter-spacing:0; }
+.bw-d { font-weight:700; }
+.bw-d.good, .bw-sv.good, .bw-rd.good { color:var(--yoga); }
+.bw-d.bad, .bw-sv.bad, .bw-rd.bad { color:var(--wellness); }
+.bw-spark { flex:1; min-width:0; height:56px; }
+.bw-spark svg { width:100%; height:100%; display:block; }
+.bw-hero { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; }
+.bw-big { font-family:'Bebas Neue',sans-serif; font-size:52px; line-height:.9; color:var(--accent); }
+.bw-big span { font-size:18px; color:var(--text-dim); }
+.bw-goal { text-align:right; font-size:11px; color:var(--text-dim); font-weight:600; line-height:1.35; cursor:pointer; }
+.bw-goal b { font-size:18px; color:var(--text); }
+a.bw-goal { color:var(--accent); font-size:13px; font-weight:700; }
+.bw-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:12px; }
+.bw-stat { background:var(--surface2); border-radius:10px; padding:8px 4px; text-align:center; }
+.bw-sv { font-size:14px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.bw-sl { font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-dim); margin-top:2px; }
+.bw-chart { background:var(--surface); border-radius:var(--radius); padding:10px 8px 8px; margin-bottom:12px; }
+.bw-svg { width:100%; height:auto; display:block; }
+.bw-svg text { font-family:'DM Sans',sans-serif; font-size:9px; font-weight:600; fill:var(--text-dim); }
+.bw-legend { display:flex; justify-content:center; gap:14px; font-size:10px; font-weight:600; color:var(--text-dim); margin-top:4px; }
+.bw-legend i { display:inline-block; width:12px; height:3px; border-radius:2px; vertical-align:middle; margin-right:4px; }
+.bw-legend i.dot { width:6px; height:6px; border-radius:50%; background:var(--text-dim); opacity:.6; }
+.bw-list { background:var(--surface); border-radius:var(--radius); padding:2px 14px; margin-bottom:12px; }
+.bw-row { display:grid; grid-template-columns:1fr auto 64px; gap:10px; align-items:center; padding:11px 0; font-size:13px; cursor:pointer; font-variant-numeric:tabular-nums; }
+.bw-row + .bw-row { border-top:1px solid var(--surface2); }
+.bw-row b { text-align:right; font-size:15px; }
+.bw-rd { font-size:11px; font-weight:700; color:var(--text-dim); }
+.wi-num { display:flex; align-items:baseline; justify-content:center; gap:6px; background:var(--surface2); border-radius:18px; padding:10px 12px 6px; margin-top:12px; }
+.wi-num input { width:5.2ch; background:none; border:none; outline:none; color:var(--text); font-family:'Bebas Neue',sans-serif; font-size:68px; line-height:1; text-align:right; padding:0; }
+.wi-num span { font-size:14px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); }
+.wi-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+.wi-btns button { height:54px; border:none; border-radius:14px; background:var(--surface2); color:var(--text); font-family:inherit; font-size:17px; font-weight:700; cursor:pointer; touch-action:manipulation; }
+.wi-btns button:active { background:var(--surface3); transform:scale(.95); }
 </style>
 </head>
 <body>
@@ -548,6 +582,11 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
         <button class="add-goal-btn" onclick="fuelDate=toDateStr(new Date());openFood()" aria-label="Log food">+</button>
       </div>
       <div id="fuelCard" onclick="openFuel()"></div>
+      <div class="section-title-row" style="margin-top:4px">
+        <div class="section-title">BODY WEIGHT</div>
+        <button class="add-goal-btn" onclick="openWeighIn()" aria-label="Log weight">+</button>
+      </div>
+      <div id="bodyCard" onclick="bodySeries().length?openBody():openWeighIn()"></div>
       <div class="section-title">QUICK LOG</div>
       <div class="quick-log-grid">
         <div class="category-card" style="--cat-color:var(--cardio)" onclick="openLogModal(null,'cardio')"><span class="card-icon">🏃</span><div class="card-label">Cardio</div><div class="card-sub">Running, cycling, HIIT</div></div>
@@ -713,6 +752,20 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
       <div class="wk-chart" id="fuelWeek" style="position:relative"></div>
     </div>
 
+    <div class="view" id="bodyView">
+      <div class="home-header" style="margin-top:4px;margin-bottom:12px">
+        <button class="settings-gear" aria-label="Back" onclick="switchView('homeView',document.querySelector('.nav-item'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="section-title" style="margin:0;flex:1;text-align:center">BODY WEIGHT</div>
+        <button class="settings-gear" aria-label="Goal weight" onclick="openBodyGoal()" style="font-size:18px">🎯</button>
+      </div>
+      <div class="fuel-summary" id="bodySummary" style="display:block"></div>
+      <button class="btn-save" style="margin:0 0 14px" onclick="openWeighIn()">＋ LOG WEIGHT</button>
+      <div class="section-title-row"><div class="section-title">TREND</div><div class="seg seg-sm" id="bodyRangeSeg"><button data-r="30" onclick="setBodyRange(30)">30D</button><button data-r="90" onclick="setBodyRange(90)">90D</button><button data-r="365" onclick="setBodyRange(365)">1Y</button><button data-r="99999" onclick="setBodyRange(99999)">All</button></div></div>
+      <div class="bw-chart" id="bodyChart"></div>
+      <div class="section-title">WEIGH-INS</div>
+      <div id="bodyList" class="bw-list"></div>
+    </div>
+
     <div class="view" id="settingsView">
       <div class="home-header" style="margin-top:4px;margin-bottom:12px">
         <button class="settings-gear" onclick="switchView('homeView',document.querySelector('.nav-item'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
@@ -803,7 +856,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
           <div><div class="settings-label">Send Feedback</div><div class="settings-sub">Email suggestions or bug reports</div></div>
         </a>
       </div>
-      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.3 — Reach your goals 🚀</div>
+      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.4 — Reach your goals 🚀</div>
     </div>
   </div>
 
@@ -811,7 +864,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchView('homeView',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
     <button class="nav-item" onclick="switchView('calendarView',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendar</button>
-    <button class="nav-item log-btn" aria-label="Add" onclick="document.getElementById('fuelView').classList.contains('active')?openFood():openLogModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    <button class="nav-item log-btn" aria-label="Add" onclick="document.getElementById('fuelView').classList.contains('active')?openFood():document.getElementById('bodyView').classList.contains('active')?openWeighIn():openLogModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
     <button class="nav-item" onclick="switchView('statsView',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Stats</button>
     <button class="nav-item" onclick="switchView('achieveView',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button>
   </nav>
@@ -1031,6 +1084,31 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
   </div>
 </div>
 
+<!-- WEIGH-IN -->
+<div class="modal-overlay" id="weighModal" onclick="if(event.target===this)closeSheet('weighModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="wiTitle">LOG WEIGHT</div>
+    <div class="wi-num"><input id="wiVal" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight" onfocus="this.select()" oninput="wiType(this.value)"><span id="wiUnit">lb</span></div>
+    <div class="wi-btns"><button onclick="wiAdj(-1)" aria-label="Minus 1">−1</button><button onclick="wiAdj(-0.1)" aria-label="Minus 0.1">−0.1</button><button onclick="wiAdj(0.1)" aria-label="Plus 0.1">+0.1</button><button onclick="wiAdj(1)" aria-label="Plus 1">+1</button></div>
+    <div class="form-group" style="margin-top:14px"><label class="form-label">Date</label><input type="date" class="form-input" id="wiDate" onchange="wiDateChange(this.value)"></div>
+    <button class="btn-save" onclick="saveWeighIn()">SAVE ⚖️</button>
+    <button class="imp-ghost danger" id="wiDelete" style="width:100%;margin-top:8px;display:none" onclick="deleteWeighIn()">🗑️ Delete weigh-in</button>
+  </div>
+</div>
+
+<!-- GOAL WEIGHT -->
+<div class="modal-overlay" id="bodyGoalModal" onclick="if(event.target===this)closeSheet('bodyGoalModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">GOAL WEIGHT</div>
+    <div class="modal-subtitle">Shown as a line on your chart, with how far you have to go.</div>
+    <div class="form-group"><label class="form-label">Goal (<span id="bgUnit">lb</span>)</label><input type="text" inputmode="decimal" class="form-input" id="bgVal" placeholder="e.g. 175"></div>
+    <button class="btn-save" onclick="saveBodyGoal()">SAVE GOAL 🎯</button>
+    <button class="imp-ghost danger" id="bgRemove" style="width:100%;margin-top:8px;display:none" onclick="removeBodyGoal()">Remove goal</button>
+  </div>
+</div>
+
 <!-- GYM MODE -->
 <div class="gym" id="gym">
   <div class="gym-top">
@@ -1138,6 +1216,10 @@ const ACHIEVEMENTS=[
 {id:'fuel7',icon:'📒',name:'Food Diary',desc:'Log food on 7 days',check:d=>fuelDays(d).size>=7},
 {id:'fuel30',icon:'📚',name:'Month of Meals',desc:'Log food on 30 days',check:d=>fuelDays(d).size>=30},
 {id:'protein5',icon:'🥩',name:'Protein Pro',desc:'Hit your protein target 5 days',check:d=>proteinDays(d)>=5},
+// Body weight
+{id:'weigh1',icon:'⚖️',name:'Step on the Scale',desc:'Log your first weigh-in',check:d=>((d.body&&d.body.entries)||[]).length>=1},
+{id:'weigh7',icon:'📉',name:'Daily Check-in',desc:'Weigh in 7 days in a row',check:d=>weighInStreak(d)>=7},
+{id:'weigh30',icon:'📈',name:'Data Driven',desc:'30 weigh-ins logged',check:d=>((d.body&&d.body.entries)||[]).length>=30},
 ];
 
 function loadData(){try{let r=localStorage.getItem(STORAGE_KEY);if(!r)r=localStorage.getItem('grind_data');if(r){const d=JSON.parse(r);if(!d.customGoals)d.customGoals=[];if(!d.routines)d.routines=[];if(!d.activities)d.activities=[];if(!d.unlockedAchievements)d.unlockedAchievements=[];return d}}catch(e){}return{activities:[],unlockedAchievements:[],bestStreak:0,customGoals:[],routines:[]}}
@@ -1158,7 +1240,7 @@ let toastQ=[],toastBusy=false;
 function showToast(msg,type){toastQ.push([msg,type]);if(!toastBusy)nextToast()}
 function nextToast(){const n=toastQ.shift();if(!n){toastBusy=false;return}toastBusy=true;const t=document.getElementById('toast');t.textContent=n[0];t.className='toast'+(n[1]==='achievement'?' achievement-toast':'');requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));setTimeout(()=>{t.classList.remove('show');setTimeout(nextToast,320)},toastQ.length?1700:2800)}
 
-function switchView(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('viewContainer').scrollTop=0;if(id==='calendarView'){if(!window._calDateOverride)selectedCalDate=toDateStr(new Date());window._calDateOverride=false;renderCalendar();showDay(selectedCalDate)};if(id==='statsView'){renderStats();renderWeekChart()}if(id==='achieveView')renderAchievements();if(id==='homeView'){renderStreakWeek();renderWeeklyGoals()}if(id==='settingsView'){updateThemeUI();updateAutoLogUI();updateTrainingUI();updateDriveUI();updateFuelSettingsUI()}if(id==='fuelView')renderFuel()}
+function switchView(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('viewContainer').scrollTop=0;if(id==='calendarView'){if(!window._calDateOverride)selectedCalDate=toDateStr(new Date());window._calDateOverride=false;renderCalendar();showDay(selectedCalDate)};if(id==='statsView'){renderStats();renderWeekChart()}if(id==='achieveView')renderAchievements();if(id==='homeView'){renderStreakWeek();renderWeeklyGoals()}if(id==='settingsView'){updateThemeUI();updateAutoLogUI();updateTrainingUI();updateDriveUI();updateFuelSettingsUI()}if(id==='fuelView')renderFuel();if(id==='bodyView')renderBody()}
 
 function renderStreakWeek(){const c=document.getElementById('streakWeek');const labels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const today=new Date();const sow=new Date(today);sow.setDate(today.getDate()-today.getDay());const ad=new Set(data.activities.map(a=>dateKey(a.date)));let h='';for(let i=0;i<7;i++){const d=new Date(sow);d.setDate(sow.getDate()+i);const ds=toDateStr(d);const done=ad.has(ds);const isT=ds===toDateStr(today);const isF=d>today;h+=`<div class="streak-day" onclick="goToCalDate('${ds}')" style="cursor:pointer"><div class="streak-day-label">${labels[i]}</div><div class="streak-dot ${done?'done':''}" style="${isT&&!done?'border:2px solid var(--accent)':''}">${done?'✓':isF?'':'·'}</div></div>`}c.innerHTML=h;renderHomeExtras()}
 function goToCalDate(ds){const d=new Date(ds+'T00:00:00');calMonth=d.getMonth();calYear=d.getFullYear();selectedCalDate=ds;window._calDateOverride=true;const calBtn=document.querySelectorAll('.nav-item')[1];switchView('calendarView',calBtn);showDay(ds)}
@@ -1485,6 +1567,7 @@ function refreshViews(changedDate){
   if(on('statsView')){renderStats();renderWeekChart()}
   if(on('achieveView'))renderAchievements();
   if(on('fuelView'))renderFuel();
+  if(on('bodyView'))renderBody();
 }
 function selectCalDay(ds){selectedCalDate=ds;renderCalendar();showDay(ds)}
 function updateCalBanner(){const b=document.getElementById('calSelectedBanner');if(selectedCalDate){const d=new Date(selectedCalDate+'T12:00:00');document.getElementById('calSelectedLabel').textContent='📅 '+d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});b.classList.add('show')}else{b.classList.remove('show')}}
@@ -2244,7 +2327,7 @@ function renderHomeExtras(){
   const ws=getWeekStreak(data),dw=daysThisWeek(),tg=weeklyTarget();
   const c=document.getElementById('weekChip');
   if(c)c.innerHTML=`${dw>=tg?'✅':''} <b>${dw}/${tg}</b> days`+(ws>0?` · 🔥 ${ws} wk`:'');
-  renderRoutines();renderFuelCard();
+  renderRoutines();renderFuelCard();renderBodyCard();
 }
 
 // ─── PROFILE: lifetime volume + per-lift progress ───
@@ -2489,8 +2572,139 @@ function updateFuelSettingsUI(){
   const b=document.getElementById('gemSub');if(b)b.textContent=k?'On · '+(localStorage.getItem(GEM_MODEL)||'Gemini'):'Add a free Gemini API key';
 }
 
+// ═══════════════════════════════════════════════════════════
+// BODY WEIGHT — one weigh-in per day, a trend line (7-day average smooths
+// out day-to-day water swings), change over time and an optional goal.
+// Each entry keeps the unit it was typed in, so switching lb/kg later
+// converts instead of mislabelling.
+// ═══════════════════════════════════════════════════════════
+const LB_PER_KG=2.20462;
+function bodyData(){if(!data.body)data.body={goal:null,entries:[]};if(!data.body.entries)data.body.entries=[];return data.body}
+function toUnit(w,u){const U=unitLabel();if(u===U)return w;return U==='kg'?w/LB_PER_KG:w*LB_PER_KG}
+function fmtBW(w){return (Math.round(w*10)/10).toFixed(1)}
+function bodySeries(){return bodyData().entries.slice().sort((a,b)=>a.date<b.date?-1:1).map(e=>({date:e.date,w:toUnit(e.w,e.u)}))}
+function bodyAvg(series,i){let s=0,n=0;const end=new Date(series[i].date+'T12:00:00');for(let j=i;j>=0;j--){if((end-new Date(series[j].date+'T12:00:00'))/864e5>6)break;s+=series[j].w;n++}return s/n}
+function bodyChangeSince(series,days){
+  if(series.length<2)return null;const last=series[series.length-1];
+  const cut=new Date(last.date+'T12:00:00');cut.setDate(cut.getDate()-days);const cs=toDateStr(cut);
+  let base=null;for(let i=series.length-1;i>=0;i--){if(series[i].date<=cs){base=series[i];break}}
+  if(!base)base=series[0];if(base.date===last.date)return null;
+  return{d:last.w-base.w,from:base.date};
+}
+function bodyGoalW(){const g=bodyData().goal;return g?toUnit(g.w,g.u):null}
+function weighInStreak(d){
+  const set=new Set(((d.body&&d.body.entries)||[]).map(e=>e.date));let s=0;const c=new Date();c.setHours(12,0,0,0);
+  if(!set.has(toDateStr(c)))c.setDate(c.getDate()-1);
+  while(set.has(toDateStr(c))){s++;c.setDate(c.getDate()-1)}return s;
+}
+function deltaTxt(d){const U=unitLabel();if(Math.abs(d)<0.05)return'no change';return(d>0?'▲ +':'▼ −')+fmtBW(Math.abs(d))+' '+U}
+function deltaCls(d){const g=bodyGoalW(),s=bodySeries();if(g==null||!s.length||Math.abs(d)<0.05)return'';const want=g<s[s.length-1].w?-1:1;return Math.sign(d)===want?'good':'bad'}
+
+// ─── HOME CARD ───
+function renderBodyCard(){
+  const el=document.getElementById('bodyCard');if(!el)return;const s=bodySeries(),U=unitLabel();
+  if(!s.length){el.className='rt-empty';el.innerHTML=`<span class="ic">⚖️</span><div class="tx"><b>Track your body weight</b>Log a weigh-in and watch the trend, not the daily noise.</div><span style="color:var(--accent);font-size:22px;font-weight:700">＋</span>`;return}
+  const last=s[s.length-1],ch=bodyChangeSince(s,30),g=bodyGoalW();
+  el.className='fuel-card';
+  el.innerHTML=`<div class="fuel-kcal"><div class="fuel-num">${fmtBW(last.w)}<span class="bw-u"> ${U}</span></div><div class="fuel-sub">${last.date===toDateStr(new Date())?'Today':fmtDay(last.date)}${ch?` · <span class="bw-d ${deltaCls(ch.d)}">${deltaTxt(ch.d)}</span> 30d`:''}</div>${g!=null?`<div class="fuel-sub" style="margin-top:3px">🎯 ${fmtBW(Math.abs(last.w-g))} ${U} to go</div>`:''}</div><div class="bw-spark">${bodySparkSVG(s.slice(-30),200,56)}</div>`;
+}
+function bodySparkSVG(s,W,H){
+  if(s.length<2)return'';const vals=s.map(x=>x.w),mn=Math.min(...vals),mx=Math.max(...vals),rg=(mx-mn)||1;
+  const t0=new Date(s[0].date+'T12:00:00'),t1=new Date(s[s.length-1].date+'T12:00:00'),span=Math.max(1,(t1-t0)/864e5);
+  const pts=s.map(x=>[(4+((new Date(x.date+'T12:00:00')-t0)/864e5)/span*(W-8)).toFixed(1),(H-4-(x.w-mn)/rg*(H-8)).toFixed(1)]);
+  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts.map(p=>p.join(',')).join(' ')}"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3.5" fill="var(--accent)"/></svg>`;
+}
+
+// ─── BODY VIEW ───
+let bodyRange=30,bodyListOpen=false;
+function openBody(){switchView('bodyView');renderBody()}
+function setBodyRange(r){bodyRange=r;renderBody()}
+function renderBody(){
+  const all=bodySeries(),U=unitLabel(),g=bodyGoalW();
+  document.querySelectorAll('#bodyRangeSeg button').forEach(b=>b.classList.toggle('active',+b.dataset.r===bodyRange));
+  const top=document.getElementById('bodySummary');
+  if(!all.length){top.innerHTML='<div class="empty-state" style="padding:24px"><span class="empty-icon">⚖️</span><p>No weigh-ins yet. Weigh yourself at the same time each day (first thing in the morning works best) and REACH shows the trend.</p></div>';document.getElementById('bodyChart').innerHTML='';document.getElementById('bodyList').innerHTML='';return}
+  const last=all[all.length-1],avg=bodyAvg(all,all.length-1);
+  const c7=bodyChangeSince(all,7),c30=bodyChangeSince(all,30),start=all[0];
+  const tot=last.w-start.w;
+  const st=(lab,val,cls)=>`<div class="bw-stat"><div class="bw-sv ${cls||''}">${val}</div><div class="bw-sl">${lab}</div></div>`;
+  top.innerHTML=`<div class="bw-hero"><div><div class="bw-big">${fmtBW(last.w)}<span> ${U}</span></div><div class="fuel-sub">${last.date===toDateStr(new Date())?'Today':fmtDay(last.date)} · 7-day average ${fmtBW(avg)}</div></div>${g!=null?`<div class="bw-goal"><b>${fmtBW(Math.abs(last.w-g))}</b> ${U}<br>to goal ${fmtBW(g)}</div>`:`<a class="bw-goal" onclick="openBodyGoal()">Set a goal ›</a>`}</div>
+  <div class="bw-stats">${st('7 days',c7?deltaTxt(c7.d).replace(' '+U,''):'—',c7?deltaCls(c7.d):'')}${st('30 days',c30?deltaTxt(c30.d).replace(' '+U,''):'—',c30?deltaCls(c30.d):'')}${st('Since start',all.length>1?deltaTxt(tot).replace(' '+U,''):'—',all.length>1?deltaCls(tot):'')}</div>`;
+  // chart
+  const from=new Date();from.setHours(12,0,0,0);from.setDate(from.getDate()-bodyRange);const fs=toDateStr(from);
+  const idx=all.map((x,i)=>i).filter(i=>bodyRange>=9999||all[i].date>=fs);
+  const el=document.getElementById('bodyChart');
+  if(idx.length<2){el.innerHTML='<div class="pv-hint" style="text-align:center;padding:28px 10px">Log at least two weigh-ins in this range to see the chart.</div>'}
+  else{
+    const s=idx.map(i=>all[i]),av=idx.map(i=>bodyAvg(all,i));
+    const vals=s.map(x=>x.w).concat(av);if(g!=null)vals.push(g);
+    let mn=Math.min(...vals),mx=Math.max(...vals);const pad=Math.max(0.5,(mx-mn)*0.12);mn-=pad;mx+=pad;
+    const W=320,H=170,L=34,R=8,T=8,B=20;
+    const t0=new Date((bodyRange>=9999?s[0].date:fs)+'T12:00:00'),t1=new Date();t1.setHours(12,0,0,0);const span=Math.max(1,(t1-t0)/864e5);
+    const X=ds=>L+((new Date(ds+'T12:00:00')-t0)/864e5)/span*(W-L-R),Y=w=>T+(mx-w)/(mx-mn)*(H-T-B);
+    let grid='';for(let k=0;k<=3;k++){const w=mn+(mx-mn)*k/3,y=Y(w).toFixed(1);grid+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--surface3)" stroke-width="1"/><text x="${L-5}" y="${+y+3}" text-anchor="end">${Math.round(w)}</text>`}
+    const labs=[t0,new Date((+t0+ +t1)/2),t1].map((d,i)=>`<text x="${[L,(L+W-R)/2,W-R][i]}" y="${H-5}" text-anchor="${['start','middle','end'][i]}">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</text>`).join('');
+    const dots=s.map(x=>`<circle cx="${X(x.date).toFixed(1)}" cy="${Y(x.w).toFixed(1)}" r="2.6" fill="var(--text-dim)" opacity=".55"/>`).join('');
+    const line=s.map((x,i)=>X(x.date).toFixed(1)+','+Y(av[i]).toFixed(1)).join(' ');
+    const goal=g!=null&&g>=mn&&g<=mx?`<line x1="${L}" x2="${W-R}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="var(--yoga)" stroke-width="1.5" stroke-dasharray="5 4"/>`:'';
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" class="bw-svg">${grid}${goal}${dots}<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${line}"/>${labs}</svg><div class="bw-legend"><span><i style="background:var(--accent)"></i>7-day average</span><span><i class="dot"></i>Weigh-ins</span>${g!=null?'<span><i style="background:var(--yoga)"></i>Goal</span>':''}</div>`;
+  }
+  // list
+  const lim=bodyListOpen?60:7,rows=all.slice().reverse().slice(0,lim);
+  document.getElementById('bodyList').innerHTML=rows.map((x,i)=>{const prev=all[all.length-2-i];const d=prev?x.w-prev.w:null;
+    return`<div class="bw-row" onclick="openWeighIn('${x.date}')"><span>${new Date(x.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span><span class="bw-rd ${d!=null?deltaCls(d):''}">${d==null||Math.abs(d)<0.05?'':(d>0?'+':'−')+fmtBW(Math.abs(d))}</span><b>${fmtBW(x.w)}</b></div>`}).join('')+(all.length>7?`<button class="imp-ghost" style="width:calc(100% + 28px);margin:6px -14px 0;border-radius:0 0 var(--radius) var(--radius);border:none;border-top:1px solid var(--surface2)" onclick="bodyListOpen=!bodyListOpen;renderBody()">${bodyListOpen?'Show fewer ▲':'Show '+(Math.min(all.length,60)-7)+' more ▼'}</button>`:'');
+}
+
+// ─── LOG / EDIT WEIGH-IN ───
+let wiDate=null,wiVal=0,wiExisting=false;
+function openWeighIn(ds){
+  wiDate=ds||toDateStr(new Date());
+  const e=bodyData().entries.find(x=>x.date===wiDate);wiExisting=!!e;
+  const s=bodySeries();wiVal=e?toUnit(e.w,e.u):(s.length?s[s.length-1].w:(unitLabel()==='kg'?75:165));
+  wiVal=Math.round(wiVal*10)/10;
+  document.getElementById('wiTitle').textContent=e?'EDIT WEIGH-IN':'LOG WEIGHT';
+  document.getElementById('wiDate').value=wiDate;document.getElementById('wiDate').max=toDateStr(new Date());
+  document.getElementById('wiUnit').textContent=unitLabel();
+  document.getElementById('wiDelete').style.display=e?'':'none';
+  wiShow();openSheet('weighModal');
+}
+function wiShow(){document.getElementById('wiVal').value=fmtBW(wiVal)}
+function wiAdj(d){wiVal=Math.max(0,Math.round((wiVal+d)*10)/10);wiShow();if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}
+function wiType(v){const n=parseFloat(String(v).replace(',','.'));if(!isNaN(n)&&n>0)wiVal=n}
+function wiDateChange(v){if(!v)return;wiDate=v;const e=bodyData().entries.find(x=>x.date===v);wiExisting=!!e;if(e){wiVal=Math.round(toUnit(e.w,e.u)*10)/10;wiShow()}document.getElementById('wiDelete').style.display=e?'':'none';document.getElementById('wiTitle').textContent=e?'EDIT WEIGH-IN':'LOG WEIGHT'}
+function saveWeighIn(){
+  const v=Math.round(wiVal*10)/10,U=unitLabel();
+  if(!(v>=(U==='kg'?20:45)&&v<=(U==='kg'?350:770))){showToast('That weight looks off — check the number');return}
+  if(wiDate>toDateStr(new Date())){showToast('Pick today or an earlier date');return}
+  const L=bodyData().entries;const ix=L.findIndex(x=>x.date===wiDate);const rec={date:wiDate,w:v,u:U};
+  if(ix>=0)L[ix]=rec;else L.push(rec);
+  const newA=checkAchievements();saveStore(data);closeSheet('weighModal');
+  const s=bodySeries(),ch=bodyChangeSince(s,7);
+  showToast(ix>=0?'Weigh-in updated ✏️':`⚖️ ${fmtBW(v)} ${U} logged`+(ch&&wiDate===s[s.length-1].date?` · ${deltaTxt(ch.d)} this week`:''));
+  const g=bodyGoalW();const gd=bodyData().goal;
+  if(g!=null&&gd&&!gd.hit&&wiDate===s[s.length-1].date&&((gd.dir<0&&v<=g)||(gd.dir>0&&v>=g))){gd.hit=true;saveStore(data);showToast('🎯 Goal weight reached!','achievement')}
+  newA.forEach(a=>showToast(`🏆 ${a.name} — ${a.desc}`,'achievement'));
+  renderBodyCard();if(document.getElementById('bodyView').classList.contains('active'))renderBody();
+}
+function deleteWeighIn(){
+  if(!confirm('Delete this weigh-in?'))return;
+  bodyData().entries=bodyData().entries.filter(x=>x.date!==wiDate);saveStore(data);closeSheet('weighModal');
+  renderBodyCard();if(document.getElementById('bodyView').classList.contains('active'))renderBody();showToast('Weigh-in deleted');
+}
+
+// ─── GOAL ───
+function openBodyGoal(){const g=bodyGoalW();document.getElementById('bgVal').value=g!=null?fmtBW(g):'';document.getElementById('bgUnit').textContent=unitLabel();document.getElementById('bgRemove').style.display=g!=null?'':'none';openSheet('bodyGoalModal')}
+function saveBodyGoal(){
+  const v=parseFloat(String(document.getElementById('bgVal').value).replace(',','.'));const U=unitLabel();
+  if(!(v>=(U==='kg'?20:45)&&v<=(U==='kg'?350:770))){showToast('Enter a goal weight');return}
+  const s=bodySeries();const cur=s.length?s[s.length-1].w:v;
+  bodyData().goal={w:Math.round(v*10)/10,u:U,dir:v<cur?-1:1,hit:false,set:toDateStr(new Date())};
+  saveStore(data);closeSheet('bodyGoalModal');renderBodyCard();renderBody();showToast('Goal weight set 🎯');
+}
+function removeBodyGoal(){bodyData().goal=null;saveStore(data);closeSheet('bodyGoalModal');renderBodyCard();renderBody();showToast('Goal removed')}
+
 // ─── SETTINGS: training prefs ───
-function toggleUnit(){data.unit=data.unit==='kg'?'lb':'kg';saveStore(data);updateTrainingUI()}
+function toggleUnit(){data.unit=data.unit==='kg'?'lb':'kg';saveStore(data);updateTrainingUI();renderBodyCard()}
 function adjWeeklyTarget(d){data.weeklyTarget=Math.min(7,Math.max(1,weeklyTarget()+d));saveStore(data);updateTrainingUI()}
 function updateTrainingUI(){
   const kg=data.unit==='kg';
@@ -2540,6 +2754,7 @@ function backupSummary(){
   if(prs>0)s+=' & '+prs+' PR'+(prs===1?'':'s');
   const rts=(data.routines||[]).length;if(rts>0)s+=' & '+rts+' workout plan'+(rts===1?'':'s');
   const fd=((data.nutrition&&data.nutrition.entries)||[]).length;if(fd>0)s+=' & '+fd+' food entr'+(fd===1?'y':'ies');
+  const bw=((data.body&&data.body.entries)||[]).length;if(bw>0)s+=' & '+bw+' weigh-in'+(bw===1?'':'s');
   return s;
 }
 

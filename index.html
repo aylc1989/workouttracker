@@ -497,6 +497,32 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
 .fg-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
 .wk-goal { position:absolute; left:10px; right:10px; border-top:1px dashed var(--text-dim); opacity:.7; pointer-events:none; }
 .wk-goal span { position:absolute; right:0; top:-13px; font-size:8px; font-weight:700; color:var(--text-dim); background:var(--surface); padding:0 3px; }
+/* ═══ v2.3: visual pass ═══ */
+.toast { width:max-content; max-width:calc(100vw - 32px); text-wrap:balance; padding:12px 18px; }
+.rt-row.rt-two { display:grid; grid-template-columns:1fr 1fr; overflow:visible; margin:0 0 12px; padding:0; }
+.rt-row.rt-two .rt-card { flex:none; min-width:0; }
+.goal-done { display:flex; justify-content:space-between; align-items:center; width:100%; background:var(--surface); border:none; border-radius:12px; padding:11px 14px; margin-bottom:6px; color:var(--text); font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.goal-done span:last-child { color:var(--text-dim); font-size:11px; font-weight:600; }
+.goal-type-picker { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.goal-type-opt { padding:10px 12px; }
+.goal-type-opt .gto-title { font-size:13px; }
+.goal-type-opt .gto-desc { font-size:10px; line-height:1.3; }
+.meal-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0 10px; }
+.meal-grid button { background:var(--surface2); border:2px solid transparent; border-radius:12px; padding:8px 2px 7px; color:var(--text); font-family:inherit; font-size:11px; font-weight:600; cursor:pointer; }
+.meal-grid button i { display:block; font-style:normal; font-size:18px; margin-bottom:2px; }
+.meal-grid button.selected { border-color:var(--accent); background:rgba(var(--accent-rgb),0.15); color:var(--accent); }
+.fi-card { background:var(--surface2); border-radius:12px; padding:10px 10px 8px; margin-top:8px; }
+.fi-top { display:flex; align-items:center; gap:6px; }
+.fi-top input { flex:1; min-width:0; background:none; border:none; border-bottom:1px solid var(--surface3); color:var(--text); font-family:inherit; font-size:15px; font-weight:600; padding:4px 2px; outline:none; border-radius:0; }
+.fi-top input:focus { border-bottom-color:var(--accent); }
+.fi-top button { background:none; border:none; color:var(--text-dim); font-size:14px; padding:6px 4px 6px 8px; cursor:pointer; }
+.fi-card .fi-q { margin:4px 2px 0; }
+.fi-nums { display:grid; grid-template-columns:1.25fr 1fr 1fr 1fr; gap:6px; margin-top:8px; }
+.fi-nums label { display:block; text-align:center; }
+.fi-nums input { width:100%; min-width:0; background:var(--surface); border:1px solid var(--surface3); border-radius:8px; padding:7px 2px; color:var(--text); font-family:inherit; font-size:16px; font-weight:600; text-align:center; outline:none; }
+.fi-nums input:focus { border-color:var(--accent); }
+.fi-nums span { display:block; font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-dim); margin-top:3px; }
+#foodText { min-height:56px; }
 </style>
 </head>
 <body>
@@ -642,7 +668,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
 
       <!-- Achievements (collapsible) -->
       <div class="collapse-header" onclick="toggleCollapse('achieveCollapse',this)">
-        <div class="section-title">ACHIEVEMENTS</div>
+        <div class="section-title">ACHIEVEMENTS <span id="achCount" style="font-size:14px;letter-spacing:1px"></span></div>
         <span class="collapse-arrow">Show all ▼</span>
       </div>
       <div class="collapse-body" id="achieveCollapse">
@@ -755,8 +781,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
           <div><div class="settings-label">Import Data</div><div class="settings-sub">Restore from a backup file</div></div>
         </button>
         <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="handleImport(event)">
-      </div>
-      <div class="settings-group" id="driveGroup">
+        <span id="driveGroup"></span>
         <button class="settings-btn" onclick="shareBackupToDrive()">
           <span class="settings-icon">📨</span>
           <div><div class="settings-label">Share backup file</div><div class="settings-sub">Send a copy to Drive, email or Files</div></div>
@@ -778,7 +803,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
           <div><div class="settings-label">Send Feedback</div><div class="settings-sub">Email suggestions or bug reports</div></div>
         </a>
       </div>
-      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.2 — Reach your goals 🚀</div>
+      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.3 — Reach your goals 🚀</div>
     </div>
   </div>
 
@@ -786,7 +811,7 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchView('homeView',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
     <button class="nav-item" onclick="switchView('calendarView',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendar</button>
-    <button class="nav-item log-btn" onclick="openLogModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    <button class="nav-item log-btn" aria-label="Add" onclick="document.getElementById('fuelView').classList.contains('active')?openFood():openLogModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
     <button class="nav-item" onclick="switchView('statsView',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Stats</button>
     <button class="nav-item" onclick="switchView('achieveView',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button>
   </nav>
@@ -956,8 +981,8 @@ html.light-mode .modal-cat.selected, html.light-mode .goal-type-opt.selected { b
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="foodTitle">LOG FOOD</div>
-    <div class="food-chips" id="foodMeals" style="margin:8px 0 10px"></div>
-    <textarea class="form-textarea" id="foodText" rows="2" style="min-height:64px" placeholder="What did you eat? e.g. 2 scrambled eggs, sourdough toast with butter, latte"></textarea>
+    <div class="meal-grid" id="foodMeals"></div>
+    <textarea class="form-textarea" id="foodText" rows="2" style="min-height:64px" placeholder="What did you eat? e.g. 2 eggs, buttered toast, latte"></textarea>
     <div class="imp-row">
       <button class="imp-ghost" id="foodPhotoBtn" style="flex:0 0 auto;padding:10px 14px" onclick="document.getElementById('foodPhotoFile').click()">📷 Photo</button>
       <button class="imp-ghost food-est" id="foodEstimate" onclick="foodEstimate()">✨ ESTIMATE</button>
@@ -1196,12 +1221,15 @@ function renderWeeklyGoals(){
     return{icon:typeIcons[g.type]||'🎯',title:typeLabels[g.type]||g.type,current:current,target:g.target,color:typeColors[g.type]||'var(--accent)',index:i};
   });
 
-  c.innerHTML=goals.map(g=>{
+  const card=g=>{
     const pct=Math.min((g.current/g.target)*100,100);
     const done=g.current>=g.target;
     return`<div class="goal-card"><div class="goal-header"><div class="goal-title">${g.icon} ${g.title}</div><div class="goal-progress-text">${g.current}/${g.target}${done?' ✅':''}</div><button class="goal-del" onclick="deleteGoal(${g.index})">✕</button></div><div class="goal-bar-bg"><div class="goal-bar-fill" style="width:${pct}%;background:${g.color}"></div></div></div>`;
-  }).join('');
+  };
+  const open=goals.filter(g=>g.current<g.target),done=goals.filter(g=>g.current>=g.target);
+  c.innerHTML=open.map(card).join('')+(done.length?`<button class="goal-done" onclick="goalsDoneOpen=!goalsDoneOpen;renderWeeklyGoals()"><span>✅ ${done.length===goals.length?'All '+done.length+' goals':done.length+' goal'+(done.length===1?'':'s')} done this week</span><span>${goalsDoneOpen?'Hide ▲':'Show ▼'}</span></button>`+(goalsDoneOpen?done.map(card).join(''):''):'');
 }
+let goalsDoneOpen=false;
 
 // ─── GOAL MODAL ───
 let selectedGoalType=null;
@@ -1566,7 +1594,8 @@ function renderAchievements(){
   // Milestones
   const cnt=data.activities.length;let th='';MILESTONES.forEach((m,i)=>{const r=cnt>=m;if(i>0)th+=`<div class="milestone-line ${cnt>=m?'filled':''}"></div>`;th+=`<div class="milestone-node ${r?'reached':''}">${r?'✓':m}</div>`});document.getElementById('milestoneTrack').innerHTML=th;
   // Achievements — unlocked first
-  const sortedAch=[...ACHIEVEMENTS].sort((a,b)=>{const ua=data.unlockedAchievements.includes(a.id)?0:1;const ub=data.unlockedAchievements.includes(b.id)?0:1;return ua-ub});
+  const uIdx=id=>data.unlockedAchievements.lastIndexOf(id);const sortedAch=[...ACHIEVEMENTS].sort((a,b)=>uIdx(b.id)-uIdx(a.id));
+  document.getElementById('achCount').textContent=ACHIEVEMENTS.filter(a=>uIdx(a.id)>=0).length+' / '+ACHIEVEMENTS.length;
   document.getElementById('achievementsGrid').innerHTML=sortedAch.map(a=>{const u=data.unlockedAchievements.includes(a.id);return`<div class="achievement ${u?'unlocked':'locked'}"><span class="badge-icon">${a.icon}</span><div class="badge-name">${a.name}</div><div class="badge-desc">${a.desc}</div></div>`}).join('');
   renderStrength();
   renderPRs();
@@ -1934,12 +1963,12 @@ function renderRoutines(){
   let nextId=null;
   if(rs.length>1){nextId=rs.map((r,i)=>({id:r.id,d:lastDone(r.id)||'',i:i})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.i-b.i)[0].id}
   const ordered=nextId?[rs.find(r=>r.id===nextId)].concat(rs.filter(r=>r.id!==nextId)):rs;
-  row.className='rt-row';
+  row.className=rs.length<=2?'rt-row rt-two':'rt-row';
   row.innerHTML=ordered.map(r=>{
     const lifts=new Set();r.blocks.forEach(b=>b.items.forEach(it=>{if(it.kind==='reps')lifts.add(exKey(it.name))}));
     const sets=buildSteps(r).filter(s=>s.kind==='reps').length;const ld=lastDone(r.id);
     return`<div class="rt-card${r.id===nextId?' next':''}" onclick="openRoutineSheet('${r.id}')">${r.id===nextId?'<div class="rt-tag">UP NEXT</div>':''}<div class="rt-name">${esc(r.name)}</div><div class="rt-meta">${lifts.size} lift${lifts.size===1?'':'s'} · ${sets} sets<br>${ld?'Last: '+fmtDay(ld):'Not done yet'}</div><button class="rt-go" onclick="event.stopPropagation();startRoutine('${r.id}')">▶ START</button></div>`;
-  }).join('')+`<div class="rt-card rt-add" onclick="openImport()"><span class="plus">＋</span>Import from trainer</div>`;
+  }).join('')+(rs.length>2?`<div class="rt-card rt-add" onclick="openImport()"><span class="plus">＋</span>Import from trainer</div>`:'');
 }
 
 // ─── EXERCISE HISTORY (derived from saved sessions) ───
@@ -2344,7 +2373,7 @@ function openFood(id){
 }
 function renderFoodSheet(){
   const d=foodDraft;if(!d)return;const hasKey=!!localStorage.getItem(GEM_KEY);
-  document.getElementById('foodMeals').innerHTML=MEALS.map(m=>`<button class="dur-chip${d.meal===m[0]?' selected':''}" onclick="foodDraft.meal='${m[0]}';renderFoodSheet()">${m[1]} ${m[2]}</button>`).join('');
+  document.getElementById('foodMeals').innerHTML=MEALS.map(m=>`<button class="${d.meal===m[0]?'selected':''}" onclick="foodDraft.meal='${m[0]}';renderFoodSheet()"><i>${m[1]}</i>${m[2]}</button>`).join('');
   const est=document.getElementById('foodEstimate');est.disabled=foodBusy;est.textContent=foodBusy?'Estimating…':hasKey?'✨ ESTIMATE':'✨ SET UP AI ESTIMATES';
   document.getElementById('foodPhotoBtn').textContent=d.photo?'📷 Photo added ✓':'📷 Photo';
   document.getElementById('foodPhotoBtn').style.display=hasKey?'':'none';
@@ -2353,8 +2382,8 @@ function renderFoodSheet(){
   if(!d.id&&!d.items.length){nut().entries.slice().reverse().forEach(e=>{const k=(e.text||'').toLowerCase().trim();if(!k||seen.has(k)||rec.length>=6)return;seen.add(k);rec.push(e)})}
   document.getElementById('foodRecent').innerHTML=rec.length?'<div class="theme-cap" style="margin-top:10px">Log again</div><div class="food-chips">'+rec.map(e=>`<button class="dur-chip" onclick="foodReuse('${e.id}')">${esc((e.text||'').slice(0,28))} · ${fmtNum(e.kcal)}</button>`).join('')+'</div>':'';
   const tot={kcal:0,p:0,c:0,f:0};d.items.forEach(i=>{tot.kcal+=r0(i.kcal);tot.p+=r0(i.p);tot.c+=r0(i.c);tot.f+=r0(i.f)});
-  const num=(i,k)=>`<input type="text" inputmode="numeric" value="${r0(d.items[i][k])||''}" placeholder="0" aria-label="${k}" onfocus="this.select()" oninput="foodDraft.items[${i}].${k}=this.value;foodTotals()">`;
-  document.getElementById('foodItems').innerHTML=(d.items.length?'<div class="fi-head"><span></span><span>kcal</span><span>P</span><span>C</span><span>F</span><span></span></div>':'')+d.items.map((it,i)=>`<div class="fi-row"><input type="text" class="fi-name" value="${esc(it.n)}" placeholder="Food" aria-label="Food name" oninput="foodDraft.items[${i}].n=this.value">${num(i,'kcal')}${num(i,'p')}${num(i,'c')}${num(i,'f')}<button onclick="foodDraft.items.splice(${i},1);renderFoodSheet()" aria-label="Remove">✕</button></div>${it.q?`<div class="fi-q">${esc(it.q)}</div>`:''}`).join('')+
+  const num=(i,k,lab)=>`<label><input type="text" inputmode="numeric" value="${r0(d.items[i][k])||''}" placeholder="0" onfocus="this.select()" oninput="foodDraft.items[${i}].${k}=this.value;foodTotals()"><span>${lab}</span></label>`;
+  document.getElementById('foodItems').innerHTML=d.items.map((it,i)=>`<div class="fi-card"><div class="fi-top"><input type="text" class="fi-name" value="${esc(it.n)}" placeholder="Food name" aria-label="Food name" oninput="foodDraft.items[${i}].n=this.value"><button onclick="foodDraft.items.splice(${i},1);renderFoodSheet()" aria-label="Remove item">✕</button></div>${it.q?`<div class="fi-q">${esc(it.q)}</div>`:''}<div class="fi-nums">${num(i,'kcal','kcal')}${num(i,'p','protein')}${num(i,'c','carbs')}${num(i,'f','fat')}</div></div>`).join('')+
     `<button class="imp-ghost" style="width:100%;margin-top:8px" onclick="foodDraft.items.push({n:'',q:'',kcal:0,p:0,c:0,f:0});renderFoodSheet()">＋ Add an item by hand</button>`+
     (d.note?`<div class="fi-note">✨ ${esc(d.note)} Estimates are approximate — adjust any number.</div>`:'');
   document.getElementById('foodTotal').innerHTML=d.items.length?`<span>Total</span><span><b id="ftK">${fmtNum(tot.kcal)}</b> kcal · P <b id="ftP">${tot.p}</b> · C <b id="ftC">${tot.c}</b> · F <b id="ftF">${tot.f}</b></span>`:'';

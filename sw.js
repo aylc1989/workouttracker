@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reach-v10';
+const CACHE_NAME = 'reach-v11';
 
 self.addEventListener('install', e => {
   self.skipWaiting();

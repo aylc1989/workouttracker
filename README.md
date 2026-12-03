@@ -25,6 +25,13 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 - **Multi-category sessions** — select multiple categories (e.g. Cardio + Upper Body) and time splits evenly between them
 - **Duration presets**: 15, 30, 45, 60, 90, 120 minutes
 
+### Nutrition (v2.2)
+- **Today's Fuel** card on the home screen; tap it for the full day view with a calorie ring, protein / carbs / fat bars, each meal, and a 7-day chart.
+- **Log food by hand** (name, kcal, P, C, F) or tap **Log again** on something you've had before.
+- **AI estimates (optional)**: type what you ate in plain words, or add a photo, and Google's Gemini splits it into items with estimated calories and macros. Every number stays editable before you save. Estimates are approximate.
+- **Daily targets** for calories and each macro (Settings → Nutrition, or the 🎯 button).
+- Setup: create an API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and paste it into Settings → AI food estimates. The key stays in this browser only and is not written to backups. Meal text and photos you estimate are sent to Google. In Google Cloud you can restrict the key to your site's address (API key → *Website restrictions*) so it only works from your copy of the app.
+
 ### Themes (v2.1)
 - **Mode**: Dark, true Black (for OLED screens) or Light
 - **Colour**: Ember, Ocean, Forest, Violet, Crimson or Slate — Settings → Appearance

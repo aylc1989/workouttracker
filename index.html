@@ -557,6 +557,42 @@ a.bw-goal { color:var(--accent); font-size:13px; font-weight:700; }
 .wi-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
 .wi-btns button { height:54px; border:none; border-radius:14px; background:var(--surface2); color:var(--text); font-family:inherit; font-size:17px; font-weight:700; cursor:pointer; touch-action:manipulation; }
 .wi-btns button:active { background:var(--surface3); transform:scale(.95); }
+/* ═══ v2.5: home layout ═══ */
+.week-card { background:var(--surface); border-radius:var(--radius); padding:10px 12px 12px; margin-bottom:6px; }
+.week-card .streak-week { margin-bottom:10px; }
+.week-card .streak-dot:not(.done) { background:var(--surface2); }
+.week-card .xp-strip { background:none; padding:0; margin:0; border-top:1px solid var(--surface2); padding-top:10px; border-radius:0; }
+.up-card { display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid rgba(var(--accent-rgb),0.45); border-radius:var(--radius); padding:12px 12px 12px 14px; cursor:pointer; }
+.up-info { flex:1; min-width:0; }
+.up-name { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1px; line-height:1; margin-top:3px; }
+.up-sub { font-size:12px; font-weight:600; color:var(--text); opacity:.85; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.up-meta { font-size:11px; color:var(--text-dim); margin-top:4px; }
+.up-go { flex-shrink:0; width:74px; height:74px; border:none; border-radius:18px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:inherit; font-size:22px; line-height:1; cursor:pointer; box-shadow:0 4px 16px rgba(var(--accent-rgb),0.35); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+.up-go span { font-size:11px; font-weight:700; letter-spacing:1px; }
+.up-go:active { transform:scale(.96); }
+.up-others { display:flex; align-items:center; gap:6px; margin:8px 0 2px; font-size:12px; color:var(--text-dim); overflow-x:auto; }
+.up-others button { background:var(--surface); border:none; color:var(--text); font-family:inherit; font-size:12px; font-weight:600; padding:7px 12px; border-radius:20px; cursor:pointer; white-space:nowrap; }
+.tile-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px; }
+.tile { background:var(--surface); border-radius:var(--radius); padding:10px 12px 12px; cursor:pointer; min-width:0; }
+.tile-h { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--text-dim); margin:-2px 0 4px; }
+.tile-add { width:30px; height:30px; border-radius:9px; border:none; background:var(--surface2); color:var(--accent); font-size:18px; font-weight:700; cursor:pointer; margin-right:-4px; }
+.tile-num { font-family:'Bebas Neue',sans-serif; font-size:32px; line-height:1; color:var(--accent); white-space:nowrap; }
+.tile-sub { font-size:11px; color:var(--text-dim); font-weight:600; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tile-empty { font-size:12px; color:var(--text-dim); line-height:1.4; padding:4px 0 2px; }
+.tile-spark { height:40px; margin:6px 0 4px; }
+.tile-spark svg { width:100%; height:100%; display:block; }
+.mm { display:grid; grid-template-columns:12px 1fr 26px; gap:5px; align-items:center; font-size:10px; font-weight:700; color:var(--text-dim); margin-top:4px; }
+.mm .xp-bar { height:4px; }
+.mm b { color:var(--text); text-align:right; font-variant-numeric:tabular-nums; }
+.see-all { background:none; border:none; color:var(--accent); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:6px 0 6px 10px; }
+.backup-banner { gap:10px; margin-top:12px; padding:10px 10px 10px 12px; }
+.backup-banner .backup-icon { font-size:20px; flex-shrink:0; }
+.backup-banner .backup-text { flex:1; min-width:0; display:block; }
+.backup-banner .backup-title, .backup-banner .backup-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.backup-banner .backup-sub { font-size:11px; }
+.backup-banner .backup-btn { flex-shrink:0; padding:8px 12px; }
+.backup-banner .backup-dismiss { flex-shrink:0; padding:6px 2px; }
+html.light-mode .xp-lv { color:#c48a00; }
 </style>
 </head>
 <body>
@@ -569,55 +605,37 @@ a.bw-goal { color:var(--accent); font-size:13px; font-weight:700; }
         <div class="section-title" style="margin:0">THIS WEEK</div>
         <div class="home-header-right"><span class="week-chip" id="weekChip"></span><button class="settings-gear" aria-label="Settings" onclick="switchView('settingsView')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div>
       </div>
-      <div class="streak-week" id="streakWeek"></div>
-      <div class="xp-strip" id="xpStrip" onclick="switchView('achieveView',document.querySelectorAll('.nav-item')[4])"></div>
+      <div class="week-card">
+        <div class="streak-week" id="streakWeek"></div>
+        <div class="xp-strip" id="xpStrip" onclick="switchView('achieveView',document.querySelectorAll('.nav-item')[4])"></div>
+      </div>
       <div class="resume-card" id="resumeCard" style="display:none" onclick="resumeGym()"></div>
-      <div class="section-title-row" style="margin-top:4px">
+      <div class="section-title-row">
         <div class="section-title">MY WORKOUTS</div>
         <button class="add-goal-btn" onclick="openImport()" aria-label="Import a workout">+</button>
       </div>
       <div id="routineRow"></div>
-      <div class="section-title-row" style="margin-top:4px">
-        <div class="section-title">TODAY'S FUEL</div>
-        <button class="add-goal-btn" onclick="fuelDate=toDateStr(new Date());openFood()" aria-label="Log food">+</button>
-      </div>
-      <div id="fuelCard" onclick="openFuel()"></div>
-      <div class="section-title-row" style="margin-top:4px">
-        <div class="section-title">BODY WEIGHT</div>
-        <button class="add-goal-btn" onclick="openWeighIn()" aria-label="Log weight">+</button>
-      </div>
-      <div id="bodyCard" onclick="bodySeries().length?openBody():openWeighIn()"></div>
-      <div class="section-title">QUICK LOG</div>
-      <div class="quick-log-grid">
-        <div class="category-card" style="--cat-color:var(--cardio)" onclick="openLogModal(null,'cardio')"><span class="card-icon">🏃</span><div class="card-label">Cardio</div><div class="card-sub">Running, cycling, HIIT</div></div>
-        <div class="category-card" style="--cat-color:var(--weights-upper)" onclick="openLogModal(null,'weights-upper')"><span class="card-icon">💪</span><div class="card-label">Upper Body</div><div class="card-sub">Chest, back, arms</div></div>
-        <div class="category-card" style="--cat-color:var(--weights-lower)" onclick="openLogModal(null,'weights-lower')"><span class="card-icon">🦵</span><div class="card-label">Lower Body</div><div class="card-sub">Squats, deadlifts, legs</div></div>
-        <div class="category-card" style="--cat-color:var(--yoga)" onclick="openLogModal(null,'yoga')"><span class="card-icon">🧘</span><div class="card-label">Yoga & Stretch</div><div class="card-sub">Flexibility, mobility</div></div>
-        <div class="category-card" style="--cat-color:var(--wellness)" onclick="openLogModal(null,'wellness')"><span class="card-icon">🧠</span><div class="card-label">Wellness</div><div class="card-sub">Meditation, recovery</div></div>
-        <div class="category-card" style="--cat-color:#e0e0e0" onclick="openLogModal(null,'other')"><span class="card-icon">🎯</span><div class="card-label">Other</div><div class="card-sub">Sports, hiking, etc.</div></div>
+      <div class="section-title">TODAY</div>
+      <div class="tile-row">
+        <div id="fuelCard" onclick="openFuel()"></div>
+        <div id="bodyCard" onclick="bodySeries().length?openBody():openWeighIn()"></div>
       </div>
       <div class="section-title-row">
         <div class="section-title">WEEKLY GOALS</div>
-        <button class="add-goal-btn" onclick="openGoalModal()">+</button>
+        <button class="add-goal-btn" onclick="openGoalModal()" aria-label="Add a goal">+</button>
       </div>
       <div id="weeklyGoals"></div>
-
-      <div class="section-title">RECENT ACTIVITIES</div>
-      <div class="recent-list-scroll" id="recentList"></div>
-      <!-- Backup Banner -->
-      <div class="backup-banner" id="backupBanner" style="display:none;margin-top:16px">
-        <div class="backup-text">
-          <span class="backup-icon">💾</span>
-          <div>
-            <div class="backup-title">Back up your data</div>
-            <div class="backup-sub" id="backupSub">Protect your progress</div>
-          </div>
-        </div>
-        <div class="backup-actions">
-          <button class="backup-btn" onclick="quickBackup()">File</button>
-          <button class="backup-btn drive" id="bannerDriveBtn" style="display:none" onclick="bannerDrive()">Drive</button>
-          <button class="backup-dismiss" onclick="dismissBackup()">✕</button>
-        </div>
+      <div class="section-title-row">
+        <div class="section-title">RECENT</div>
+        <button class="see-all" onclick="goToCalDate(toDateStr(new Date()))">See all ›</button>
+      </div>
+      <div id="recentList"></div>
+      <div class="backup-banner" id="backupBanner" style="display:none">
+        <span class="backup-icon">💾</span>
+        <div class="backup-text"><div class="backup-title">Back up your data</div><div class="backup-sub" id="backupSub">Protect your progress</div></div>
+        <button class="backup-btn" onclick="quickBackup()">File</button>
+        <button class="backup-btn drive" id="bannerDriveBtn" style="display:none" onclick="bannerDrive()">Drive</button>
+        <button class="backup-dismiss" onclick="dismissBackup()" aria-label="Dismiss">✕</button>
       </div>
     </div>
 
@@ -856,7 +874,7 @@ a.bw-goal { color:var(--accent); font-size:13px; font-weight:700; }
           <div><div class="settings-label">Send Feedback</div><div class="settings-sub">Email suggestions or bug reports</div></div>
         </a>
       </div>
-      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.4 — Reach your goals 🚀</div>
+      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.5 — Reach your goals 🚀</div>
     </div>
   </div>
 
@@ -1529,7 +1547,7 @@ const name=baseName||(isCombo?selectedCats.map(c=>CATEGORIES[c].label).join(' + 
 const act={id:uid(),category:selectedCats[0],categories:[...selectedCats],name:name,duration:selectedDuration,date:date,notes:notes,xp:xp,logged:new Date().toISOString()};
 data.activities.push(act);closeLogModal();finalizeNew(act)}
 
-function renderRecent(){const l=document.getElementById('recentList');const r=data.activities.map((a,i)=>[a,i]).sort((x,y)=>{const dx=dateKey(x[0].date),dy=dateKey(y[0].date);return dx<dy?1:dx>dy?-1:y[1]-x[1]}).slice(0,10).map(x=>x[0]);if(!r.length){l.innerHTML='<div class="empty-state"><span class="empty-icon">🏋️</span><p>No activities yet. Tap a category to start!</p></div>';return}l.innerHTML=r.map(a=>{const cats=getCats(a);const c=CATEGORIES[cats[0]]||CATEGORIES.other;const n=Math.min(cats.length,6);const icons=cats.slice(0,6).map(k=>`<span class="ri-em">${(CATEGORIES[k]||CATEGORIES.other).icon}</span>`).join('');return`<div class="recent-item" onclick="editActivity('${a.id}')"><div class="recent-icon ri-count-${n}" style="background:${c.color}22">${icons}</div><div class="recent-info"><div class="recent-title">${esc(a.name)}</div><div class="recent-meta">${fmtDay(a.date)} · ${a.duration} min${a.session?' · '+a.session.sets.filter(x=>!x.skip&&x.kind!=='note').length+' sets'+(a.session.prs?' · 🏆 '+a.session.prs:''):''}</div></div><div class="recent-xp">+${a.xp} XP</div></div>`}).join('')}
+function renderRecent(){const l=document.getElementById('recentList');const r=data.activities.map((a,i)=>[a,i]).sort((x,y)=>{const dx=dateKey(x[0].date),dy=dateKey(y[0].date);return dx<dy?1:dx>dy?-1:y[1]-x[1]}).slice(0,3).map(x=>x[0]);if(!r.length){l.innerHTML='<div class="empty-state"><span class="empty-icon">🏋️</span><p>No activities yet. Tap a category to start!</p></div>';return}l.innerHTML=r.map(a=>{const cats=getCats(a);const c=CATEGORIES[cats[0]]||CATEGORIES.other;const n=Math.min(cats.length,6);const icons=cats.slice(0,6).map(k=>`<span class="ri-em">${(CATEGORIES[k]||CATEGORIES.other).icon}</span>`).join('');return`<div class="recent-item" onclick="editActivity('${a.id}')"><div class="recent-icon ri-count-${n}" style="background:${c.color}22">${icons}</div><div class="recent-info"><div class="recent-title">${esc(a.name)}</div><div class="recent-meta">${fmtDay(a.date)} · ${a.duration} min${a.session?' · '+a.session.sets.filter(x=>!x.skip&&x.kind!=='note').length+' sets'+(a.session.prs?' · 🏆 '+a.session.prs:''):''}</div></div><div class="recent-xp">+${a.xp} XP</div></div>`}).join('')}
 
 function changeMonth(dir){calMonth+=dir;if(calMonth<0){calMonth=11;calYear--}if(calMonth>11){calMonth=0;calYear++}selectedCalDate=null;renderCalendar();document.getElementById('dayDetail').innerHTML='<div class="empty-state"><span class="empty-icon">📅</span><p>Tap a day to see activities</p></div>'}
 let calPop=null;
@@ -2029,6 +2047,7 @@ function deleteRoutine(){
   if(!confirm('Delete "'+r.name+'"? Workouts you already logged with it are kept.'))return;
   data.routines=data.routines.filter(x=>x.id!==sheetRoutineId);saveStore(data);closeSheet('routineSheet');renderRoutines();showToast('Workout deleted');
 }
+function splitName(n){const m=String(n).match(/^(.{2,}?)\s+[—–-]\s+(.+)$/);return m?[m[1],m[2]]:[n,'']}
 function renderRoutines(){
   const rs=data.routines||[];const act=loadActive();
   const rc=document.getElementById('resumeCard');
@@ -2040,18 +2059,18 @@ function renderRoutines(){
   const row=document.getElementById('routineRow');
   if(!rs.length){
     row.className='';
-    row.innerHTML=`<div class="rt-empty" onclick="openImport()"><span class="ic">📋</span><div class="tx"><b>Got a plan from your trainer?</b>Paste it in and REACH walks you through every set.</div><span style="color:var(--accent);font-size:22px;font-weight:700">＋</span></div>`;
+    row.innerHTML=`<div class="rt-empty" onclick="openImport()"><span class="ic">📋</span><div class="tx"><b>Got a plan from your trainer?</b>Paste it in and get walked through every set.</div><span style="color:var(--accent);font-size:22px;font-weight:700">＋</span></div>`;
     return;
   }
   let nextId=null;
   if(rs.length>1){nextId=rs.map((r,i)=>({id:r.id,d:lastDone(r.id)||'',i:i})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.i-b.i)[0].id}
   const ordered=nextId?[rs.find(r=>r.id===nextId)].concat(rs.filter(r=>r.id!==nextId)):rs;
-  row.className=rs.length<=2?'rt-row rt-two':'rt-row';
-  row.innerHTML=ordered.map(r=>{
-    const lifts=new Set();r.blocks.forEach(b=>b.items.forEach(it=>{if(it.kind==='reps')lifts.add(exKey(it.name))}));
-    const sets=buildSteps(r).filter(s=>s.kind==='reps').length;const ld=lastDone(r.id);
-    return`<div class="rt-card${r.id===nextId?' next':''}" onclick="openRoutineSheet('${r.id}')">${r.id===nextId?'<div class="rt-tag">UP NEXT</div>':''}<div class="rt-name">${esc(r.name)}</div><div class="rt-meta">${lifts.size} lift${lifts.size===1?'':'s'} · ${sets} sets<br>${ld?'Last: '+fmtDay(ld):'Not done yet'}</div><button class="rt-go" onclick="event.stopPropagation();startRoutine('${r.id}')">▶ START</button></div>`;
-  }).join('')+(rs.length>2?`<div class="rt-card rt-add" onclick="openImport()"><span class="plus">＋</span>Import from trainer</div>`:'');
+  const r=ordered[0],nm=splitName(r.name);
+  const lifts=new Set();r.blocks.forEach(b=>b.items.forEach(it=>{if(it.kind==='reps')lifts.add(exKey(it.name))}));
+  const sets=buildSteps(r).filter(x=>x.kind==='reps').length,ld=lastDone(r.id);
+  row.className='';
+  row.innerHTML=`<div class="up-card" onclick="openRoutineSheet('${r.id}')"><div class="up-info"><div class="rt-tag">UP NEXT</div><div class="up-name">${esc(nm[0])}</div>${nm[1]?`<div class="up-sub">${esc(nm[1])}</div>`:''}<div class="up-meta">${lifts.size} lifts · ${sets} sets · ${ld?'last '+fmtDay(ld).toLowerCase():'not done yet'}</div></div><button class="up-go" onclick="event.stopPropagation();startRoutine('${r.id}')" aria-label="Start ${esc(nm[0])}">▶<span>START</span></button></div>`+
+    (ordered.length>1?`<div class="up-others"><span>Or</span>${ordered.slice(1).map(o=>`<button onclick="openRoutineSheet('${o.id}')">${esc(splitName(o.name)[0])} ›</button>`).join('')}</div>`:'');
 }
 
 // ─── EXERCISE HISTORY (derived from saved sessions) ───
@@ -2326,7 +2345,7 @@ function renderHomeExtras(){
   if(s)s.innerHTML=`<div class="xp-lv">LV ${l.level}</div><div class="xp-mid"><div class="xp-name"><span>${esc(l.name)}</span><span>${l.currentXP} / ${l.neededXP} XP</span></div><div class="xp-bar"><div style="width:${Math.round(l.progress*100)}%"></div></div></div>`;
   const ws=getWeekStreak(data),dw=daysThisWeek(),tg=weeklyTarget();
   const c=document.getElementById('weekChip');
-  if(c)c.innerHTML=`${dw>=tg?'✅':''} <b>${dw}/${tg}</b> days`+(ws>0?` · 🔥 ${ws} wk`:'');
+  if(c)c.innerHTML=(dw>=tg?`✅ <b>${dw} days</b> · target met`:`<b>${dw} of ${tg}</b> days`)+(ws>0?` · 🔥 ${ws} wk`:'');
   renderRoutines();renderFuelCard();renderBodyCard();
 }
 
@@ -2393,11 +2412,12 @@ function macroBars(t,g,small){
 // ─── HOME CARD ───
 function renderFuelCard(){
   const el=document.getElementById('fuelCard');if(!el)return;
-  const t=fuelTotals(toDateStr(new Date())),g=nut().goals;
+  const t=fuelTotals(toDateStr(new Date())),g=nut().goals;el.className='tile';
+  const head=`<div class="tile-h"><span>🍽️ Fuel</span><button class="tile-add" onclick="event.stopPropagation();fuelDate=toDateStr(new Date());openFood()" aria-label="Log food">+</button></div>`;
+  if(!t.n&&!g){el.innerHTML=head+`<div class="tile-empty">Track calories and macros. Describe a meal in plain words.</div>`;return}
   const pct=g&&g.kcal?Math.min(100,t.kcal/g.kcal*100):0;
-  if(!t.n&&!g){el.innerHTML=`<span class="ic">🥗</span><div class="tx"><b>Track calories and macros</b>Describe a meal in plain words and get an estimate.</div><span style="color:var(--accent);font-size:22px;font-weight:700">＋</span>`;el.className='rt-empty';return}
-  el.className='fuel-card';
-  el.innerHTML=`<div class="fuel-kcal"><div class="fuel-num">${fmtNum(t.kcal)}</div><div class="fuel-sub">${g&&g.kcal?'of '+fmtNum(g.kcal)+' kcal':'kcal today'}</div><div class="xp-bar" style="margin-top:6px"><div style="width:${pct}%"></div></div></div><div class="fuel-macros">${macroBars(t,g,true)}</div>`;
+  const mm=MACROS.map(m=>{const v=Math.round(t[m[0]]),goal=g&&g[m[0]];return`<div class="mm"><span>${m[1][0]}</span><div class="xp-bar"><div style="width:${goal?Math.min(100,v/goal*100):0}%;background:${m[2]}"></div></div><b>${v}</b></div>`}).join('');
+  el.innerHTML=head+`<div class="tile-num">${fmtNum(t.kcal)}</div><div class="tile-sub">${g&&g.kcal?'of '+fmtNum(g.kcal)+' kcal':'kcal today'}</div><div class="xp-bar" style="margin:6px 0 8px"><div style="width:${pct}%"></div></div>${mm}`;
 }
 
 // ─── NUTRITION VIEW ───
@@ -2602,11 +2622,11 @@ function deltaCls(d){const g=bodyGoalW(),s=bodySeries();if(g==null||!s.length||M
 
 // ─── HOME CARD ───
 function renderBodyCard(){
-  const el=document.getElementById('bodyCard');if(!el)return;const s=bodySeries(),U=unitLabel();
-  if(!s.length){el.className='rt-empty';el.innerHTML=`<span class="ic">⚖️</span><div class="tx"><b>Track your body weight</b>Log a weigh-in and watch the trend, not the daily noise.</div><span style="color:var(--accent);font-size:22px;font-weight:700">＋</span>`;return}
+  const el=document.getElementById('bodyCard');if(!el)return;const s=bodySeries(),U=unitLabel();el.className='tile';
+  const head=`<div class="tile-h"><span>⚖️ Weight</span><button class="tile-add" onclick="event.stopPropagation();openWeighIn()" aria-label="Log weight">+</button></div>`;
+  if(!s.length){el.innerHTML=head+`<div class="tile-empty">Track your body weight and see the trend.</div>`;return}
   const last=s[s.length-1],ch=bodyChangeSince(s,30),g=bodyGoalW();
-  el.className='fuel-card';
-  el.innerHTML=`<div class="fuel-kcal"><div class="fuel-num">${fmtBW(last.w)}<span class="bw-u"> ${U}</span></div><div class="fuel-sub">${last.date===toDateStr(new Date())?'Today':fmtDay(last.date)}${ch?` · <span class="bw-d ${deltaCls(ch.d)}">${deltaTxt(ch.d)}</span> 30d`:''}</div>${g!=null?`<div class="fuel-sub" style="margin-top:3px">🎯 ${fmtBW(Math.abs(last.w-g))} ${U} to go</div>`:''}</div><div class="bw-spark">${bodySparkSVG(s.slice(-30),200,56)}</div>`;
+  el.innerHTML=head+`<div class="tile-num">${fmtBW(last.w)}<span class="bw-u"> ${U}</span></div><div class="tile-sub">${ch?`<span class="bw-d ${deltaCls(ch.d)}">${deltaTxt(ch.d)}</span> · 30d`:(last.date===toDateStr(new Date())?'Today':fmtDay(last.date))}</div><div class="tile-spark">${bodySparkSVG(s.slice(-30),160,40)}</div>${g!=null?`<div class="tile-sub">🎯 ${fmtBW(Math.abs(last.w-g))} ${U} to go</div>`:''}`;
 }
 function bodySparkSVG(s,W,H){
   if(s.length<2)return'';const vals=s.map(x=>x.w),mn=Math.min(...vals),mx=Math.max(...vals),rg=(mx-mn)||1;
@@ -2766,7 +2786,7 @@ function checkBackupReminder(){
   const ds=(typeof driveState==='function')?driveState():{};
   if(ds.clientId&&ds.linked){
     if(fileBtn)fileBtn.style.display='none';if(drvBtn)drvBtn.textContent='Sync';
-    if(ds.dirty&&!driveTokenOK()){document.querySelector('#backupBanner .backup-title').textContent='Drive sync paused';document.getElementById('backupSub').textContent='Tap Sync to back up your latest changes';banner.style.display='flex'}
+    if(ds.dirty&&!driveTokenOK()){document.querySelector('#backupBanner .backup-title').textContent='Drive sync paused';document.getElementById('backupSub').textContent='Tap Sync to catch up';banner.style.display='flex'}
     else banner.style.display='none';
     return;
   }
@@ -2774,7 +2794,7 @@ function checkBackupReminder(){
   document.querySelector('#backupBanner .backup-title').textContent='Back up your data';
   const lb=localStorage.getItem(BACKUP_KEY);
   if(!lb){
-    document.getElementById('backupSub').textContent=backupSummary()+' — never backed up!';
+    document.getElementById('backupSub').textContent='Never backed up';
     banner.style.display='flex';return;
   }
   try{
@@ -2788,7 +2808,7 @@ function checkBackupReminder(){
         const parts=[];
         if(newActs>0)parts.push(newActs+' new activit'+(newActs===1?'y':'ies'));
         if(newPRs>0)parts.push(newPRs+' new PR'+(newPRs===1?'':'s'));
-        msg=parts.join(' & ')+' since last backup';
+        msg=parts.join(', ')+' since last';
       }else{msg='Last backup '+daysSince+' days ago'}
       document.getElementById('backupSub').textContent=msg;
       banner.style.display='flex';

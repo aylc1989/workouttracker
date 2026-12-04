@@ -611,6 +611,15 @@ html.light-mode .xp-lv { color:#c48a00; }
 .rl-meta { font-size:11px; color:var(--text-dim); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .rl-match { font-size:11px; color:var(--accent); margin-top:3px; font-weight:600; }
 .rl-go { flex-shrink:0; width:44px; height:44px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:16px; cursor:pointer; }
+/* ═══ v2.7: favourite foods ═══ */
+.fi-top .fi-star { color:var(--text-dim); font-size:19px; padding:4px 6px; }
+.fi-top .fi-star.on { color:var(--wellness); }
+.fav-head { display:flex; justify-content:space-between; align-items:center; margin:10px 0 8px; }
+.fav-head button, .fav-cache button { background:none; border:none; color:var(--accent); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:4px 0; }
+.fav-chip { border-color:rgba(255,194,51,0.35); }
+.fi-note a { color:var(--accent); font-weight:700; cursor:pointer; white-space:nowrap; }
+.fav-del { background:none; border:none; color:var(--text-dim); font-size:15px; padding:8px; cursor:pointer; }
+.fav-cache { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-dim); margin-top:10px; }
 </style>
 </head>
 <body>
@@ -854,6 +863,10 @@ html.light-mode .xp-lv { color:#c48a00; }
           <span class="settings-icon">🎯</span>
           <div><div class="settings-label">Daily targets</div><div class="settings-sub" id="fuelGoalSub">Not set</div></div>
         </button>
+        <button class="settings-btn" onclick="openFavs()">
+          <span class="settings-icon">⭐</span>
+          <div><div class="settings-label">Favourite foods</div><div class="settings-sub" id="favSub">Save foods you eat often</div></div>
+        </button>
         <button class="settings-btn" onclick="openGemModal()">
           <span class="settings-icon">✨</span>
           <div><div class="settings-label">AI food estimates</div><div class="settings-sub" id="gemSub">Add a Gemini API key</div></div>
@@ -892,7 +905,7 @@ html.light-mode .xp-lv { color:#c48a00; }
           <div><div class="settings-label">Send Feedback</div><div class="settings-sub">Email suggestions or bug reports</div></div>
         </a>
       </div>
-      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.6 — Reach your goals 🚀</div>
+      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.7 — Reach your goals 🚀</div>
     </div>
   </div>
 
@@ -1066,7 +1079,7 @@ html.light-mode .xp-lv { color:#c48a00; }
 </div>
 
 <!-- LOG FOOD -->
-<div class="modal-overlay" id="foodModal" onclick="if(event.target===this)closeSheet('foodModal')">
+<div class="modal-overlay" id="foodModal" onclick="if(event.target===this){foodCancelEstimate();closeSheet('foodModal')}">
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="foodTitle">LOG FOOD</div>
@@ -1153,6 +1166,17 @@ html.light-mode .xp-lv { color:#c48a00; }
     <input type="search" class="form-input" id="rlSearch" placeholder="Search by workout or exercise" autocomplete="off" oninput="renderRoutineList()" style="margin:10px 0 12px">
     <div id="rlList"></div>
     <button class="imp-ghost" style="width:100%;margin-top:6px" onclick="closeSheet('routineListModal');openImport()">＋ Import another workout</button>
+  </div>
+</div>
+
+<!-- FAVOURITE FOODS -->
+<div class="modal-overlay" id="favModal" onclick="if(event.target===this)closeSheet('favModal')" style="z-index:210">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">FAVOURITE FOODS</div>
+    <div class="modal-subtitle">Tap a favourite while logging to add it instantly. Save new ones with ☆ on any food item.</div>
+    <div id="favList"></div>
+    <div class="fav-cache" id="favCache"></div>
   </div>
 </div>
 
@@ -2453,7 +2477,30 @@ function sessionDetailHTML(a){
 const GEM_KEY='reach_gemini_key',GEM_MODEL='reach_gemini_model',GEM_BASE='https://generativelanguage.googleapis.com/v1beta/';
 const MEALS=[['breakfast','🍳','Breakfast'],['lunch','🥗','Lunch'],['dinner','🍽️','Dinner'],['snack','🍎','Snack']];
 const MACROS=[['p','Protein','var(--weights-lower)'],['c','Carbs','var(--wellness)'],['f','Fat','var(--weights-upper)']];
-function nut(){if(!data.nutrition)data.nutrition={goals:null,entries:[]};if(!data.nutrition.entries)data.nutrition.entries=[];return data.nutrition}
+function nut(){if(!data.nutrition)data.nutrition={goals:null,entries:[]};const n=data.nutrition;if(!n.entries)n.entries=[];if(!n.favs)n.favs=[];if(!n.cache)n.cache={};return n}
+// ─── FAVOURITES + ESTIMATE MEMORY (no AI call for things you've had before) ───
+function normFood(t){return String(t||'').toLowerCase().replace(/[^a-z0-9%.]+/g,' ').trim()}
+function favKey(it){return normFood(it.n)+'|'+(it.q||'').toLowerCase()}
+function isFav(it){const k=favKey(it);return nut().favs.some(f=>favKey(f)===k)}
+function toggleFav(i){
+  const it=foodDraft.items[i];if(!String(it.n||'').trim()){showToast('Give the item a name first');return}
+  const L=nut().favs,k=favKey(it),ix=L.findIndex(f=>favKey(f)===k);
+  if(ix>=0){L.splice(ix,1);showToast('Removed from favourites')}
+  else{L.push({id:uid(),n:String(it.n).trim(),q:it.q||'',kcal:r0(it.kcal),p:r0(it.p),c:r0(it.c),f:r0(it.f)});showToast('⭐ Saved — tap it next time, no AI needed')}
+  saveStore(data);renderFoodSheet();
+}
+function addFav(id){const f=nut().favs.find(x=>x.id===id);if(!f)return;foodDraft.items.push({n:f.n,q:f.q,kcal:f.kcal,p:f.p,c:f.c,f:f.f});f.used=(f.used||0)+1;f.last=Date.now();renderFoodSheet()}
+function cachePut(text,r){const C=nut().cache,k=normFood(text);if(!k||!r.items.length)return;C[k]={items:r.items,note:r.note,at:Date.now()};const ks=Object.keys(C);if(ks.length>150){ks.sort((a,b)=>C[a].at-C[b].at).slice(0,ks.length-150).forEach(x=>delete C[x])}}
+function cacheGet(text){const k=normFood(text);if(!k)return null;const C=nut().cache;if(C[k])return{items:C[k].items,note:C[k].note,src:'memory'};
+  const f=nut().favs.filter(x=>normFood(x.n)===k);if(f.length)return{items:[f[0]],note:'',src:'favourite'};
+  for(let i=nut().entries.length-1;i>=0;i--){const e=nut().entries[i];if(normFood(e.text)===k&&e.items&&e.items.length)return{items:e.items,note:'',src:'history'}}
+  return null}
+// manage sheet
+function openFavs(){renderFavs();openSheet('favModal')}
+function renderFavs(){const L=nut().favs;document.getElementById('favList').innerHTML=L.length?L.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(f=>`<div class="rl-row" style="cursor:default"><div class="rl-info"><div class="rl-name" style="font-size:14px">${esc(f.n)}</div><div class="rl-meta">${f.q?esc(f.q)+' · ':''}${fmtNum(f.kcal)} kcal · P ${f.p} · C ${f.c} · F ${f.f}</div></div><button class="fav-del" onclick="delFav('${f.id}')" aria-label="Remove ${esc(f.n)}">✕</button></div>`).join(''):'<div class="empty-state" style="padding:16px"><p>No favourites yet. Tap ☆ on any food item while logging to save it.</p></div>';
+  const n=Object.keys(nut().cache).length;document.getElementById('favCache').innerHTML=n?`<span>${n} remembered estimate${n===1?'':'s'}</span><button onclick="if(confirm('Forget all remembered AI estimates? Favourites stay.')){nut().cache={};saveStore(data);renderFavs()}">Clear</button>`:'';
+  const sub=document.getElementById('favSub');if(sub)sub.textContent=L.length?L.length+' saved':'Save foods you eat often'}
+function delFav(id){nut().favs=nut().favs.filter(x=>x.id!==id);saveStore(data);renderFavs();if(foodDraft)renderFoodSheet()}
 function r0(n){n=Math.round(Number(n));return isFinite(n)&&n>0?n:0}
 function fuelTotals(ds){const t={kcal:0,p:0,c:0,f:0,n:0};nut().entries.forEach(e=>{if(e.date!==ds)return;t.kcal+=e.kcal||0;t.p+=e.p||0;t.c+=e.c||0;t.f+=e.f||0;t.n++});return t}
 function fuelDays(d){const s=new Set();((d.nutrition&&d.nutrition.entries)||[]).forEach(e=>s.add(e.date));return s}
@@ -2519,6 +2566,7 @@ function saveFuelGoals(){
 let foodDraft=null,foodBusy=false;
 function defaultMeal(){const h=new Date().getHours();return h<11?'breakfast':h<15?'lunch':h<17?'snack':h<22?'dinner':'snack'}
 function openFood(id){
+  foodCancelEstimate();
   const e=id?nut().entries.find(x=>x.id===id):null;
   foodDraft=e?{id:e.id,date:e.date,meal:e.meal,text:e.text||'',ai:!!e.ai,note:'',photo:null,items:(e.items||[]).map(i=>Object.assign({},i))}
             :{id:null,date:fuelDate||toDateStr(new Date()),meal:defaultMeal(),text:'',ai:false,note:'',photo:null,items:[]};
@@ -2531,18 +2579,20 @@ function openFood(id){
 function renderFoodSheet(){
   const d=foodDraft;if(!d)return;const hasKey=!!localStorage.getItem(GEM_KEY);
   document.getElementById('foodMeals').innerHTML=MEALS.map(m=>`<button class="${d.meal===m[0]?'selected':''}" onclick="foodDraft.meal='${m[0]}';renderFoodSheet()"><i>${m[1]}</i>${m[2]}</button>`).join('');
-  const est=document.getElementById('foodEstimate');est.disabled=foodBusy;est.textContent=foodBusy?'Estimating…':hasKey?'✨ ESTIMATE':'✨ SET UP AI ESTIMATES';
+  const est=document.getElementById('foodEstimate');est.disabled=false;est.textContent=foodBusy?'Estimating… '+Math.floor((Date.now()-foodStart)/1000)+'s · tap to cancel':(hasKey||nut().favs.length)?'✨ ESTIMATE':'✨ SET UP AI ESTIMATES';
   document.getElementById('foodPhotoBtn').textContent=d.photo?'📷 Photo added ✓':'📷 Photo';
   document.getElementById('foodPhotoBtn').style.display=hasKey?'':'none';
   // quick re-log chips (no API call)
   const seen=new Set(),rec=[];
   if(!d.id&&!d.items.length){nut().entries.slice().reverse().forEach(e=>{const k=(e.text||'').toLowerCase().trim();if(!k||seen.has(k)||rec.length>=6)return;seen.add(k);rec.push(e)})}
-  document.getElementById('foodRecent').innerHTML=rec.length?'<div class="theme-cap" style="margin-top:10px">Log again</div><div class="food-chips">'+rec.map(e=>`<button class="dur-chip" onclick="foodReuse('${e.id}')">${esc((e.text||'').slice(0,28))} · ${fmtNum(e.kcal)}</button>`).join('')+'</div>':'';
+  const favs=nut().favs.slice().sort((a,b)=>(b.last||0)-(a.last||0)||(b.used||0)-(a.used||0)||a.n.localeCompare(b.n));
+  document.getElementById('foodRecent').innerHTML=(favs.length?`<div class="fav-head"><div class="theme-cap" style="margin:0">⭐ Favourites · tap to add</div><button onclick="openFavs()">Manage</button></div><div class="food-chips">`+favs.map(f=>`<button class="dur-chip fav-chip" onclick="addFav('${f.id}')">${esc(f.n.slice(0,26))} · ${fmtNum(f.kcal)}</button>`).join('')+'</div>':'')+
+    (rec.length?'<div class="theme-cap" style="margin-top:10px">Log again</div><div class="food-chips">'+rec.map(e=>`<button class="dur-chip" onclick="foodReuse('${e.id}')">${esc((e.text||'').slice(0,28))} · ${fmtNum(e.kcal)}</button>`).join('')+'</div>':'');
   const tot={kcal:0,p:0,c:0,f:0};d.items.forEach(i=>{tot.kcal+=r0(i.kcal);tot.p+=r0(i.p);tot.c+=r0(i.c);tot.f+=r0(i.f)});
   const num=(i,k,lab)=>`<label><input type="text" inputmode="numeric" value="${r0(d.items[i][k])||''}" placeholder="0" onfocus="this.select()" oninput="foodDraft.items[${i}].${k}=this.value;foodTotals()"><span>${lab}</span></label>`;
-  document.getElementById('foodItems').innerHTML=d.items.map((it,i)=>`<div class="fi-card"><div class="fi-top"><input type="text" class="fi-name" value="${esc(it.n)}" placeholder="Food name" aria-label="Food name" oninput="foodDraft.items[${i}].n=this.value"><button onclick="foodDraft.items.splice(${i},1);renderFoodSheet()" aria-label="Remove item">✕</button></div>${it.q?`<div class="fi-q">${esc(it.q)}</div>`:''}<div class="fi-nums">${num(i,'kcal','kcal')}${num(i,'p','protein')}${num(i,'c','carbs')}${num(i,'f','fat')}</div></div>`).join('')+
+  document.getElementById('foodItems').innerHTML=d.items.map((it,i)=>`<div class="fi-card"><div class="fi-top"><input type="text" class="fi-name" value="${esc(it.n)}" placeholder="Food name" aria-label="Food name" oninput="foodDraft.items[${i}].n=this.value"><button class="fi-star${isFav(it)?' on':''}" onclick="toggleFav(${i})" aria-label="${isFav(it)?'Remove from':'Save to'} favourites">${isFav(it)?'★':'☆'}</button><button onclick="foodDraft.items.splice(${i},1);renderFoodSheet()" aria-label="Remove item">✕</button></div>${it.q?`<div class="fi-q">${esc(it.q)}</div>`:''}<div class="fi-nums">${num(i,'kcal','kcal')}${num(i,'p','protein')}${num(i,'c','carbs')}${num(i,'f','fat')}</div></div>`).join('')+
     `<button class="imp-ghost" style="width:100%;margin-top:8px" onclick="foodDraft.items.push({n:'',q:'',kcal:0,p:0,c:0,f:0});renderFoodSheet()">＋ Add an item by hand</button>`+
-    (d.note?`<div class="fi-note">✨ ${esc(d.note)} Estimates are approximate — adjust any number.</div>`:'');
+    (d.from?`<div class="fi-note">⚡ ${d.from==='favourite'?'From your favourites':d.from==='history'?'Same as what you logged before':'Remembered from last time'} — no AI call. <a onclick="foodEstimate(true)">Ask Gemini again</a></div>`:d.note?`<div class="fi-note">✨ ${esc(d.note)} Estimates are approximate — adjust any number. Tap ☆ to save an item.</div>`:'');
   document.getElementById('foodTotal').innerHTML=d.items.length?`<span>Total</span><span><b id="ftK">${fmtNum(tot.kcal)}</b> kcal · P <b id="ftP">${tot.p}</b> · C <b id="ftC">${tot.c}</b> · F <b id="ftF">${tot.f}</b></span>`:'';
   document.getElementById('foodSave').disabled=!d.items.length||foodBusy;
 }
@@ -2561,10 +2611,11 @@ function saveFood(){
   const tot={kcal:0,p:0,c:0,f:0};items.forEach(i=>{tot.kcal+=i.kcal;tot.p+=i.p;tot.c+=i.c;tot.f+=i.f});
   const text=(document.getElementById('foodText').value||'').trim()||items.map(i=>i.n).join(', ');
   const rec=Object.assign({id:d.id||uid(),date:d.date,meal:d.meal,text:text,items:items,ai:d.ai||undefined,at:Date.now()},tot);
+  if(d.ai&&!d.photo&&(document.getElementById('foodText').value||'').trim())cachePut(document.getElementById('foodText').value,{items:items,note:''});
   const L=nut().entries;const ix=d.id?L.findIndex(x=>x.id===d.id):-1;
   if(ix>=0){rec.at=L[ix].at;L[ix]=rec}else L.push(rec);
   const newA=checkAchievements();saveStore(data);
-  closeSheet('foodModal');foodDraft=null;
+  foodCancelEstimate();closeSheet('foodModal');foodDraft=null;
   showToast(ix>=0?'Food updated ✏️':`Logged ${fmtNum(tot.kcal)} kcal 🍽️`);
   newA.forEach(a=>showToast(`🏆 ${a.name} — ${a.desc}`,'achievement'));
   renderFuelCard();if(document.getElementById('fuelView').classList.contains('active'))renderFuel();
@@ -2584,12 +2635,24 @@ function gemMessage(status,body){
   if(status>=500)return'Gemini is having trouble right now — try again shortly';
   return'Gemini couldn’t estimate that ('+status+')';
 }
-async function gemFetch(path,key,opt){
-  let r;try{r=await fetch(GEM_BASE+path,Object.assign({},opt||{},{headers:Object.assign({'x-goog-api-key':key},(opt&&opt.headers)||{})}))}
-  catch(e){throw new Error(navigator.onLine===false?'You’re offline — add the numbers by hand for now':'Couldn’t reach Gemini — check your connection')}
-  let j=null;try{j=await r.json()}catch(e){}
-  if(!r.ok){const er=new Error(gemMessage(r.status,j));er.status=r.status;throw er}
-  return j;
+// Every Gemini call has a time limit, so a stalled reply can never leave
+// the app waiting forever.
+let GEM_TIMEOUT=30000;
+async function gemFetch(path,key,opt,signal,timeout){
+  const ac=new AbortController();let timedOut=false;
+  const t=setTimeout(()=>{timedOut=true;ac.abort()},timeout||GEM_TIMEOUT);
+  const fwd=()=>ac.abort();if(signal){if(signal.aborted)ac.abort();else signal.addEventListener('abort',fwd)}
+  try{
+    let r;try{r=await fetch(GEM_BASE+path,Object.assign({},opt||{},{signal:ac.signal,headers:Object.assign({'x-goog-api-key':key},(opt&&opt.headers)||{})}))}
+    catch(e){
+      if(timedOut)throw Object.assign(new Error('Gemini took too long — try again, or add the numbers by hand'),{timeout:true});
+      if(signal&&signal.aborted)throw Object.assign(new Error('Cancelled'),{cancelled:true});
+      throw new Error(navigator.onLine===false?'You\u2019re offline — add the numbers by hand for now':'Couldn\u2019t reach Gemini — check your connection');
+    }
+    let j=null;try{j=await r.json()}catch(e){if(timedOut)throw Object.assign(new Error('Gemini took too long — try again, or add the numbers by hand'),{timeout:true})}
+    if(!r.ok){const er=new Error(gemMessage(r.status,j));er.status=r.status;er.detail=(j&&j.error&&j.error.message)||'';throw er}
+    return j;
+  }finally{clearTimeout(t);if(signal)signal.removeEventListener('abort',fwd)}
 }
 // Model names change often, so ask Google which Flash model this key can use.
 async function gemPickModel(key){
@@ -2609,28 +2672,47 @@ function gemParse(j){
   const items=(Array.isArray(o.items)?o.items:[]).slice(0,25).map(i=>({n:String(i.name||'Food').slice(0,60),q:String(i.quantity||'').slice(0,60),kcal:r0(i.kcal),p:r0(i.protein_g),c:r0(i.carbs_g),f:r0(i.fat_g)}));
   return{items:items,note:String(o.note||'').slice(0,160)};
 }
-async function gemEstimate(text,photo){
+// Food estimates are simple lookups, so ask the model to think as little as
+// it can: Gemini 2.5 turns thinking off with a budget of 0, and Gemini 3 and
+// later take a thinking level (newer versions default to medium or high,
+// which is what made estimates slow).
+function gemThinking(m){
+  if(/^gemini-2\.5-/.test(m))return{thinkingBudget:0};
+  if(/^gemini-([3-9]|\d\d)/.test(m))return{thinkingLevel:'low'};
+  return null;
+}
+async function gemEstimate(text,photo,signal){
   const key=localStorage.getItem(GEM_KEY);
   const parts=[{text:GEM_PROMPT+(text||'(see photo)')}];if(photo)parts.push({inline_data:{mime_type:'image/jpeg',data:photo}});
-  const body=JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}});
-  const call=m=>gemFetch('models/'+encodeURIComponent(m)+':generateContent',key,{method:'POST',headers:{'Content-Type':'application/json'},body:body});
+  const body=think=>{const gc={temperature:0.2,maxOutputTokens:2048,responseMimeType:'application/json'};if(think)gc.thinkingConfig=think;return JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:gc})};
+  const call=async m=>{
+    const think=gemThinking(m),post=b=>gemFetch('models/'+encodeURIComponent(m)+':generateContent',key,{method:'POST',headers:{'Content-Type':'application/json'},body:b},signal,photo?45000:GEM_TIMEOUT);
+    try{return await post(body(think))}
+    catch(e){if(think&&e.status===400&&/think/i.test(e.detail||''))return post(body(null));throw e} // model doesn't take that setting → plain request
+  };
   let model=localStorage.getItem(GEM_MODEL)||await gemPickModel(key);
   try{return gemParse(await call(model))}
   catch(e){if(e.status!==404)throw e;model=await gemPickModel(key);return gemParse(await call(model))} // model was retired → pick again
 }
-async function foodEstimate(){
-  if(!localStorage.getItem(GEM_KEY)){openGemModal();return}
+let foodAbort=null,foodTimer=null,foodStart=0;
+async function foodEstimate(fresh){
+  if(foodBusy){if(foodAbort)foodAbort.abort();return} // second tap cancels
   const text=(document.getElementById('foodText').value||'').trim();
-  if(!text&&!foodDraft.photo){showToast('Describe what you ate first');return}
-  foodBusy=true;renderFoodSheet();
+  if(!text&&!foodDraft.photo){if(!localStorage.getItem(GEM_KEY))openGemModal();else showToast('Describe what you ate first');return}
+  if(fresh!==true&&!foodDraft.photo){const hit=cacheGet(text);if(hit){foodDraft.items=hit.items.map(i=>({n:i.n,q:i.q||'',kcal:i.kcal,p:i.p,c:i.c,f:i.f}));foodDraft.note='';foodDraft.from=hit.src;foodDraft.ai=hit.src!=='favourite';foodDraft.text=text;renderFoodSheet();return}}
+  if(!localStorage.getItem(GEM_KEY)){openGemModal();return}
+  const draft=foodDraft,ac=new AbortController();foodAbort=ac;
+  foodBusy=true;foodStart=Date.now();renderFoodSheet();
+  clearInterval(foodTimer);foodTimer=setInterval(()=>{const b=document.getElementById('foodEstimate');if(b&&foodBusy)b.textContent='Estimating… '+Math.floor((Date.now()-foodStart)/1000)+'s · tap to cancel'},1000);
   try{
-    const r=await gemEstimate(text,foodDraft.photo);
-    if(!foodDraft)return;
-    if(!r.items.length){showToast(r.note||'Couldn’t find any food in that');}
-    else{foodDraft.items=r.items;foodDraft.note=r.note;foodDraft.ai=true;foodDraft.text=text}
-  }catch(e){showToast(e.message||'Estimate failed')}
-  finally{foodBusy=false;if(foodDraft)renderFoodSheet()}
+    const r=await gemEstimate(text,draft.photo,ac.signal);
+    if(foodDraft!==draft||ac.signal.aborted)return; // sheet was closed or reopened meanwhile
+    if(!r.items.length){showToast(r.note||'Couldn\u2019t find any food in that');}
+    else{draft.items=r.items;draft.note=r.note;draft.ai=true;draft.text=text;draft.from=null;if(!draft.photo){cachePut(text,r);saveStore(data)}}
+  }catch(e){if(!e.cancelled&&foodDraft===draft)showToast(e.message||'Estimate failed')}
+  finally{if(foodAbort===ac){foodAbort=null;foodBusy=false;clearInterval(foodTimer)}if(foodDraft)renderFoodSheet()}
 }
+function foodCancelEstimate(){if(foodAbort)foodAbort.abort();foodAbort=null;foodBusy=false;clearInterval(foodTimer)}
 function openGemModal(){document.getElementById('gemKeyInput').value=localStorage.getItem(GEM_KEY)||'';document.getElementById('gemRemove').style.display=localStorage.getItem(GEM_KEY)?'':'none';openSheet('gemModal')}
 async function saveGemKey(){
   const k=document.getElementById('gemKeyInput').value.trim();if(k.length<20){showToast('Paste the whole API key');return}
@@ -2643,6 +2725,7 @@ function removeGemKey(){localStorage.removeItem(GEM_KEY);localStorage.removeItem
 function updateFuelSettingsUI(){
   const g=nut().goals,k=localStorage.getItem(GEM_KEY);
   const a=document.getElementById('fuelGoalSub');if(a)a.textContent=g?[g.kcal?fmtNum(g.kcal)+' kcal':'',g.p?'P '+g.p:'',g.c?'C '+g.c:'',g.f?'F '+g.f:''].filter(Boolean).join(' · '):'Not set';
+  const fs=document.getElementById('favSub');if(fs)fs.textContent=nut().favs.length?nut().favs.length+' saved':'Save foods you eat often';
   const b=document.getElementById('gemSub');if(b)b.textContent=k?'On · '+(localStorage.getItem(GEM_MODEL)||'Gemini'):'Add a free Gemini API key';
 }
 

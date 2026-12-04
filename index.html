@@ -16,7 +16,7 @@
   --bg: #0a0a0f; --surface: #14141f; --surface2: #1e1e2e; --surface3: #2a2a3e;
   --text: #eeeef2; --text-dim: #8888a0;
   --accent: #ff5e3a; --accent2: #ff2d78; --accent-rgb: 255,94,58; --accent2-rgb: 255,45,120; --accent-glow: rgba(var(--accent-rgb),0.3);
-  --cardio: #ff5e3a; --weights-upper: #7c5cff; --weights-lower: #5ca0ff;
+  --cardio: #ff5e3a; --weights-upper: #7c5cff; --weights-lower: #5ca0ff; --core: #f472b6;
   --yoga: #2dd4a8; --wellness: #ffc233; --radius: 16px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -176,7 +176,7 @@ html, body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg)
 .modal-handle { width:36px; height:4px; background:var(--text-dim); opacity:0.5; border-radius:2px; margin:6px auto 8px; cursor:grab; }
 .modal-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; margin-bottom:2px; }
 .modal-subtitle { font-size:11px; color:var(--text-dim); margin-bottom:10px; }
-.modal-categories { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px; }
+.modal-categories { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
 .modal-cat { background:var(--surface2); border:2px solid transparent; border-radius:10px; padding:8px 4px; cursor:pointer; text-align:center; transition:all .2s; font-family:inherit; color:var(--text); font-size:11px; font-weight:600; }
 .modal-cat:active { transform:scale(.96); }
 .modal-cat.selected { border-color:var(--cat-color); background:rgba(255,255,255,0.05); }
@@ -746,6 +746,7 @@ select.form-input { appearance:auto; }
       <div class="stat-row">
         <div class="stat-card"><div class="focus-number" id="balUpper">0</div><div class="focus-label"><span class="stat-icon">💪</span> Upper Body</div></div>
         <div class="stat-card"><div class="focus-number" id="balLower">0</div><div class="focus-label"><span class="stat-icon">🦵</span> Lower Body</div></div>
+        <div class="stat-card"><div class="focus-number" id="balCore">0</div><div class="focus-label"><span class="stat-icon">🧱</span> Core</div></div>
       </div>
       <div class="stat-row" style="margin-bottom:10px">
         <div class="stat-card"><div class="focus-number" id="balCardio">0</div><div class="focus-label"><span class="stat-icon">🏃</span> Cardio</div></div>
@@ -967,6 +968,7 @@ select.form-input { appearance:auto; }
       <button class="modal-cat" style="--cat-color:var(--cardio)" data-cat="cardio" onclick="toggleCat(this)"><span class="mc-icon">🏃</span>Cardio</button>
       <button class="modal-cat" style="--cat-color:var(--weights-upper)" data-cat="weights-upper" onclick="toggleCat(this)"><span class="mc-icon">💪</span>Upper Body</button>
       <button class="modal-cat" style="--cat-color:var(--weights-lower)" data-cat="weights-lower" onclick="toggleCat(this)"><span class="mc-icon">🦵</span>Lower Body</button>
+      <button class="modal-cat" style="--cat-color:var(--core)" data-cat="core" onclick="toggleCat(this)"><span class="mc-icon">🧱</span>Core</button>
       <button class="modal-cat" style="--cat-color:var(--yoga)" data-cat="yoga" onclick="toggleCat(this)"><span class="mc-icon">🧘</span>Yoga</button>
       <button class="modal-cat" style="--cat-color:var(--wellness)" data-cat="wellness" onclick="toggleCat(this)"><span class="mc-icon">🧠</span>Wellness</button>
       <button class="modal-cat" style="--cat-color:#e0e0e0" data-cat="other" onclick="toggleCat(this)"><span class="mc-icon">🎯</span>Other</button>
@@ -1044,6 +1046,7 @@ select.form-input { appearance:auto; }
           <option value="cardio">🏃 Cardio</option>
           <option value="weights-upper">💪 Upper Body</option>
           <option value="weights-lower">🦵 Lower Body</option>
+          <option value="core">🧱 Core</option>
           <option value="yoga">🧘 Yoga & Stretch</option>
           <option value="wellness">🧠 Wellness</option>
           <option value="other">🎯 Other</option>
@@ -1244,7 +1247,7 @@ const STORAGE_KEY='reach_data';
 // Helper: get all categories for an activity (supports old single + new multi)
 function getCats(a){return a.categories||[a.category];}
 function hasCat(a,cat){return getCats(a).includes(cat);}
-const CATEGORIES={'cardio':{icon:'🏃',label:'Cardio',color:'#ff5e3a',group:'cardio'},'weights-upper':{icon:'💪',label:'Upper Body',color:'#7c5cff',group:'weights'},'weights-lower':{icon:'🦵',label:'Lower Body',color:'#5ca0ff',group:'weights'},'yoga':{icon:'🧘',label:'Yoga & Stretch',color:'#2dd4a8',group:'wellness'},'wellness':{icon:'🧠',label:'Wellness',color:'#ffc233',group:'wellness'},'other':{icon:'🎯',label:'Other',color:'#e0e0e0',group:'other'}};
+const CATEGORIES={'cardio':{icon:'🏃',label:'Cardio',color:'#ff5e3a',group:'cardio'},'weights-upper':{icon:'💪',label:'Upper Body',color:'#7c5cff',group:'weights'},'weights-lower':{icon:'🦵',label:'Lower Body',color:'#5ca0ff',group:'weights'},'core':{icon:'🧱',label:'Core',color:'#f472b6',group:'weights'},'yoga':{icon:'🧘',label:'Yoga & Stretch',color:'#2dd4a8',group:'wellness'},'wellness':{icon:'🧠',label:'Wellness',color:'#ffc233',group:'wellness'},'other':{icon:'🎯',label:'Other',color:'#e0e0e0',group:'other'}};
 const LEVELS=[{name:'Beginner',xp:0},{name:'Starter',xp:100},{name:'Mover',xp:250},{name:'Active',xp:450},{name:'Committed',xp:700},{name:'Dedicated',xp:1000},{name:'Disciplined',xp:1400},{name:'Warrior',xp:1900},{name:'Powerhouse',xp:2500},{name:'Champion',xp:3200},{name:'Elite',xp:4000},{name:'Legend',xp:5000},{name:'Mythic',xp:6500},{name:'Transcended',xp:8000},{name:'Immortal',xp:10000}];
 const MILESTONES=[1,10,25,50,100,250,500];
 
@@ -1282,13 +1285,14 @@ const ACHIEVEMENTS=[
 {id:'min5000',icon:'⏱️',name:'Time Master',desc:'5,000 total minutes',check:d=>d.activities.reduce((s,a)=>s+a.duration,0)>=5000},
 {id:'min10k',icon:'⏱️',name:'Time Titan',desc:'10,000 total minutes',check:d=>d.activities.reduce((s,a)=>s+a.duration,0)>=10000},
 // Category mastery
-{id:'allcats',icon:'🌈',name:'Well Rounded',desc:'Try all 6 categories',check:d=>{const s=new Set();d.activities.forEach(a=>getCats(a).forEach(c=>s.add(c)));return s.size>=6}},
+{id:'allcats',icon:'🌈',name:'Well Rounded',desc:'Try 6 different categories',check:d=>{const s=new Set();d.activities.forEach(a=>getCats(a).forEach(c=>s.add(c)));return s.size>=6}},
 {id:'combo',icon:'🔀',name:'Combo Master',desc:'Multi-category session',check:d=>d.activities.some(a=>getCats(a).length>1)},
 {id:'balanced',icon:'⚖️',name:'Perfect Balance',desc:'10+ upper AND lower',check:d=>{const u=d.activities.filter(a=>hasCat(a,'weights-upper')).length;const l=d.activities.filter(a=>hasCat(a,'weights-lower')).length;return u>=10&&l>=10}},
 {id:'cardio10',icon:'🏃',name:'Cardio Crusher',desc:'10 cardio sessions',check:d=>d.activities.filter(a=>hasCat(a,'cardio')).length>=10},
 {id:'cardio50',icon:'🏃',name:'Cardio King',desc:'50 cardio sessions',check:d=>d.activities.filter(a=>hasCat(a,'cardio')).length>=50},
 {id:'upper10',icon:'💪',name:'Gun Show',desc:'10 upper body sessions',check:d=>d.activities.filter(a=>hasCat(a,'weights-upper')).length>=10},
 {id:'lower10',icon:'🦵',name:'Leg Day Lover',desc:'10 lower body sessions',check:d=>d.activities.filter(a=>hasCat(a,'weights-lower')).length>=10},
+{id:'core10',icon:'🧱',name:'Rock Solid',desc:'10 sessions with core work',check:d=>d.activities.filter(a=>hasCat(a,'core')).length>=10},
 {id:'yoga10',icon:'🧘',name:'Zen Master',desc:'10 yoga sessions',check:d=>d.activities.filter(a=>hasCat(a,'yoga')).length>=10},
 {id:'wellness10',icon:'🧠',name:'Mind Over Matter',desc:'10 wellness sessions',check:d=>d.activities.filter(a=>hasCat(a,'wellness')).length>=10},
 // Day-of-week & time
@@ -1340,7 +1344,15 @@ const ACHIEVEMENTS=[
 function loadData(){try{let r=localStorage.getItem(STORAGE_KEY);if(!r)r=localStorage.getItem('grind_data');if(r){const d=JSON.parse(r);if(!d.customGoals)d.customGoals=[];if(!d.routines)d.routines=[];if(!d.activities)d.activities=[];if(!d.unlockedAchievements)d.unlockedAchievements=[];return d}}catch(e){}return{activities:[],unlockedAchievements:[],bestStreak:0,customGoals:[],routines:[]}}
 function saveStore(d){const s=getStreak(d);if(s>(d.bestStreak||0))d.bestStreak=s;const w=getWeekStreak(d);if(w>(d.bestWeekStreak||0))d.bestWeekStreak=w;localStorage.setItem(STORAGE_KEY,JSON.stringify(d))}
 
-let data=loadData();let calYear,calMonth;let selectedCats=[];let selectedDuration=null;let statsPeriod='week';let selectedCalDate=null;let editingId=null;
+let data=loadData();
+(function migrateCore(){
+  if(data.coreMigrated)return;
+  const coreKeys=new Set();let changed=false;
+  (data.routines||[]).forEach(r=>r.blocks.forEach(b=>b.items.forEach(it=>{if(it.cat==null||it.cat==='other'){const g=guessCat(it.name,b.type);if(g==='core'){it.cat='core';coreKeys.add(exKey(it.name));changed=true}}else if(it.cat==='core')coreKeys.add(exKey(it.name))})));
+  data.activities.forEach(a=>{if(!a.session||!a.session.sets)return;if(a.session.sets.some(s=>!s.skip&&coreKeys.has(s.k))){const c=getCats(a);if(!c.includes('core')){a.categories=c.concat('core');changed=true}}});
+  if(!data.activities.length&&!(data.routines||[]).length)return;
+  data.coreMigrated=true;if(changed)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){}
+})();let calYear,calMonth;let selectedCats=[];let selectedDuration=null;let statsPeriod='week';let selectedCalDate=null;let editingId=null;
 const now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
 
 function toDateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -1732,7 +1744,7 @@ document.getElementById('breakdownContainer').innerHTML=`<div class="donut-conta
 document.querySelectorAll('#donutSvg .segment').forEach(seg=>{
   seg.addEventListener('click',()=>highlightDonut(seg.dataset.cat));
 });
-document.getElementById('balUpper').textContent=f.filter(a=>hasCat(a,'weights-upper')).length;document.getElementById('balLower').textContent=f.filter(a=>hasCat(a,'weights-lower')).length;document.getElementById('balCardio').textContent=f.filter(a=>hasCat(a,'cardio')).length;document.getElementById('balWellness').textContent=f.filter(a=>hasCat(a,'yoga')||hasCat(a,'wellness')).length}
+document.getElementById('balUpper').textContent=f.filter(a=>hasCat(a,'weights-upper')).length;document.getElementById('balLower').textContent=f.filter(a=>hasCat(a,'weights-lower')).length;document.getElementById('balCore').textContent=f.filter(a=>hasCat(a,'core')).length;document.getElementById('balCardio').textContent=f.filter(a=>hasCat(a,'cardio')).length;document.getElementById('balWellness').textContent=f.filter(a=>hasCat(a,'yoga')||hasCat(a,'wellness')).length}
 
 let activeDonutCat=null;
 function highlightDonut(cat){
@@ -1871,7 +1883,7 @@ function renderPRs(){
     groups[cat].push(pr);
   });
   // Render in category order
-  const catOrder=['cardio','weights-upper','weights-lower','yoga','wellness','other'];
+  const catOrder=['cardio','weights-upper','weights-lower','core','yoga','wellness','other'];
   let html='';
   catOrder.forEach(cat=>{
     if(!groups[cat]||!groups[cat].length)return;
@@ -1973,17 +1985,17 @@ function daysThisWeek(){const w=activeDaysByWeek(data);return (w[weekKey(toDateS
 function exKey(n){return String(n).toLowerCase().replace(/\bdb\b/g,'dumbbell').replace(/\bkb\b/g,'kettlebell').replace(/\bbb\b/g,'barbell').replace(/[^a-z0-9]+/g,' ').replace(/([^s\s])s\b/g,'$1').trim()}
 function guessCat(name,blockType){
   const t=name.toLowerCase();
-  if(/\b(plank|planks|crunch|crunches|sit[- ]?ups?|core|abs?|russian twists?|hollow|dead ?bugs?|mountain climbers?|leg raises?|v[- ]?ups?)\b/.test(t))return null;
+  if(/\b(plank|planks|crunch|crunches|sit[- ]?ups?|core|abs?|russian twists?|hollow|dead ?bugs?|mountain climbers?|leg raises?|v[- ]?ups?|pallof|ab wheel|ab rollouts?|bird ?dogs?|side planks?|flutter kicks?|bicycle crunch(?:es)?|toe touch(?:es)?|wood ?chops?)\b/.test(t))return'core';
   if(/\b(treadmill|bike|biking|cycling|cycle|elliptical|run|running|jog|jogging|walk|walking|rower|rowing|stairs?|stairmaster|jump rope|skipping|sprints?|cardio|hiit|burpees?|swim|swimming)\b/.test(t))return'cardio';
   if(/\b(stretch|stretching|yoga|mobility|foam roll)/.test(t))return'yoga';
   if(/\b(squats?|lunges?|deadlifts?|hip thrusts?|glutes?|legs?|calf|calves|hamstrings?|quads?|step[- ]?ups?|swings?|rdls?|bridges?)\b/.test(t))return'weights-lower';
   if(/(press|bench|row|pull|curl|tricep|bicep|raise|fly|flye|push|dip|shoulder|lat\b|chest|chin|shrug|face)/.test(t))return'weights-upper';
   if(blockType==='warmup'||blockType==='cooldown'||blockType==='finisher'||blockType==='cardio')return'cardio';
   if(blockType==='stretch')return'yoga';
-  if(blockType==='core')return null;
+  if(blockType==='core')return'core';
   return'other';
 }
-const CAT_CYCLE=['weights-upper','weights-lower','cardio','yoga','wellness','other',null];
+const CAT_CYCLE=['weights-upper','weights-lower','core','cardio','yoga','wellness','other',null];
 function catIcon(c){return c&&CATEGORIES[c]?CATEGORIES[c].icon:'▫️'}
 
 // ─── TRAINER TEXT → ROUTINES ───
@@ -2992,8 +3004,8 @@ function renderStrengthStats(){
   const heavy=Object.values(lifts).sort((a,b)=>b.best-a.best)[0];
   // muscle balance by working sets
   const catOf={};(data.routines||[]).forEach(r=>r.blocks.forEach(b=>b.items.forEach(it=>{catOf[exKey(it.name)]=it.cat})));
-  const bal={'weights-upper':0,'weights-lower':0,core:0,cardio:0};
-  inP.forEach(a=>a.session.sets.forEach(s=>{if(s.skip||s.kind==='note')return;const c=catOf[s.k]||guessCat(s.n,'');const key=c==='weights-upper'||c==='weights-lower'||c==='cardio'?c:'core';bal[key]++}));
+  const bal={'weights-upper':0,'weights-lower':0,core:0,cardio:0,other:0};
+  inP.forEach(a=>a.session.sets.forEach(s=>{if(s.skip||s.kind==='note')return;const c=catOf[s.k]||guessCat(s.n,'');const key=c==='weights-upper'||c==='weights-lower'||c==='cardio'||c==='core'?c:'other';bal[key]++}));
   const balTot=Object.values(bal).reduce((x,y)=>x+y,0)||1;
   // ready to go heavier: every set at the top of the range last time
   const ready=[];
@@ -3002,7 +3014,7 @@ function renderStrengthStats(){
     let last=null;for(let i=sess.length-1;i>=0;i--){const ss=sess[i].session.sets.filter(s=>s.k===k&&!s.skip&&s.kind==='reps');if(ss.length){last=ss;break}}
     if(last&&last.length>1&&last.every(s=>(s.r||0)>=it.max&&(s.w||0)===(last[0].w||0))&&last[0].w)ready.push({k:k,n:it.name,w:last[0].w,max:it.max});
   })));
-  const BAL=[['weights-upper','💪 Upper','var(--weights-upper)'],['weights-lower','🦵 Lower','var(--weights-lower)'],['core','🎯 Core & other','var(--wellness)'],['cardio','🏃 Cardio','var(--cardio)']].filter(x=>bal[x[0]]);
+  const BAL=[['weights-upper','💪 Upper','var(--weights-upper)'],['weights-lower','🦵 Lower','var(--weights-lower)'],['core','🧱 Core','var(--core)'],['cardio','🏃 Cardio','var(--cardio)'],['other','🎯 Other','#9a9aae']].filter(x=>bal[x[0]]);
   el.innerHTML=`<div class="stat-row">${sc(kfmt(vol),U+' lifted','🏗️')}${sc(sets,'Sets','✅')}${sc(prs,'PRs','🏆',prs?'up':'')}</div>
   <div class="stat-row">${sc(inP.length,'Sessions','🎬')}${sc(inP.length?kfmt(Math.round(vol/inP.length)):'—','Avg / session','📦')}${sc(heavy?fmtW(heavy.best):'—',heavy?esc(heavy.n.split(' ').slice(-2).join(' ')):'Heaviest','🥇')}</div>
   ${ready.length?`<div class="section-title">READY TO GO HEAVIER</div><div class="st-list">${ready.slice(0,5).map(x=>`<div class="st-row"><span>💡 ${esc(x.n)}</span><span class="st-v">${fmtW(x.w)} → <b>${fmtW(x.w+weightStep())} ${U}</b></span></div>`).join('')}<div class="st-note">You hit ${ready.length===1?'the':'each'} top of the rep range on every set last time.</div></div>`:''}

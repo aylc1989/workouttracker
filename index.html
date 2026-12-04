@@ -892,7 +892,7 @@ html.light-mode .xp-lv { color:#c48a00; }
           <div><div class="settings-label">Send Feedback</div><div class="settings-sub">Email suggestions or bug reports</div></div>
         </a>
       </div>
-      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.6 — Reach your goals 🚀</div>
+      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.6.1 — Reach your goals 🚀</div>
     </div>
   </div>
 
@@ -1066,7 +1066,7 @@ html.light-mode .xp-lv { color:#c48a00; }
 </div>
 
 <!-- LOG FOOD -->
-<div class="modal-overlay" id="foodModal" onclick="if(event.target===this)closeSheet('foodModal')">
+<div class="modal-overlay" id="foodModal" onclick="if(event.target===this){foodCancelEstimate();closeSheet('foodModal')}">
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="foodTitle">LOG FOOD</div>
@@ -2519,6 +2519,7 @@ function saveFuelGoals(){
 let foodDraft=null,foodBusy=false;
 function defaultMeal(){const h=new Date().getHours();return h<11?'breakfast':h<15?'lunch':h<17?'snack':h<22?'dinner':'snack'}
 function openFood(id){
+  foodCancelEstimate();
   const e=id?nut().entries.find(x=>x.id===id):null;
   foodDraft=e?{id:e.id,date:e.date,meal:e.meal,text:e.text||'',ai:!!e.ai,note:'',photo:null,items:(e.items||[]).map(i=>Object.assign({},i))}
             :{id:null,date:fuelDate||toDateStr(new Date()),meal:defaultMeal(),text:'',ai:false,note:'',photo:null,items:[]};
@@ -2531,7 +2532,7 @@ function openFood(id){
 function renderFoodSheet(){
   const d=foodDraft;if(!d)return;const hasKey=!!localStorage.getItem(GEM_KEY);
   document.getElementById('foodMeals').innerHTML=MEALS.map(m=>`<button class="${d.meal===m[0]?'selected':''}" onclick="foodDraft.meal='${m[0]}';renderFoodSheet()"><i>${m[1]}</i>${m[2]}</button>`).join('');
-  const est=document.getElementById('foodEstimate');est.disabled=foodBusy;est.textContent=foodBusy?'Estimating…':hasKey?'✨ ESTIMATE':'✨ SET UP AI ESTIMATES';
+  const est=document.getElementById('foodEstimate');est.disabled=false;est.textContent=foodBusy?'Estimating… '+Math.floor((Date.now()-foodStart)/1000)+'s · tap to cancel':hasKey?'✨ ESTIMATE':'✨ SET UP AI ESTIMATES';
   document.getElementById('foodPhotoBtn').textContent=d.photo?'📷 Photo added ✓':'📷 Photo';
   document.getElementById('foodPhotoBtn').style.display=hasKey?'':'none';
   // quick re-log chips (no API call)
@@ -2564,7 +2565,7 @@ function saveFood(){
   const L=nut().entries;const ix=d.id?L.findIndex(x=>x.id===d.id):-1;
   if(ix>=0){rec.at=L[ix].at;L[ix]=rec}else L.push(rec);
   const newA=checkAchievements();saveStore(data);
-  closeSheet('foodModal');foodDraft=null;
+  foodCancelEstimate();closeSheet('foodModal');foodDraft=null;
   showToast(ix>=0?'Food updated ✏️':`Logged ${fmtNum(tot.kcal)} kcal 🍽️`);
   newA.forEach(a=>showToast(`🏆 ${a.name} — ${a.desc}`,'achievement'));
   renderFuelCard();if(document.getElementById('fuelView').classList.contains('active'))renderFuel();
@@ -2584,12 +2585,24 @@ function gemMessage(status,body){
   if(status>=500)return'Gemini is having trouble right now — try again shortly';
   return'Gemini couldn’t estimate that ('+status+')';
 }
-async function gemFetch(path,key,opt){
-  let r;try{r=await fetch(GEM_BASE+path,Object.assign({},opt||{},{headers:Object.assign({'x-goog-api-key':key},(opt&&opt.headers)||{})}))}
-  catch(e){throw new Error(navigator.onLine===false?'You’re offline — add the numbers by hand for now':'Couldn’t reach Gemini — check your connection')}
-  let j=null;try{j=await r.json()}catch(e){}
-  if(!r.ok){const er=new Error(gemMessage(r.status,j));er.status=r.status;throw er}
-  return j;
+// Every Gemini call has a time limit, so a stalled reply can never leave
+// the app waiting forever.
+let GEM_TIMEOUT=30000;
+async function gemFetch(path,key,opt,signal,timeout){
+  const ac=new AbortController();let timedOut=false;
+  const t=setTimeout(()=>{timedOut=true;ac.abort()},timeout||GEM_TIMEOUT);
+  const fwd=()=>ac.abort();if(signal){if(signal.aborted)ac.abort();else signal.addEventListener('abort',fwd)}
+  try{
+    let r;try{r=await fetch(GEM_BASE+path,Object.assign({},opt||{},{signal:ac.signal,headers:Object.assign({'x-goog-api-key':key},(opt&&opt.headers)||{})}))}
+    catch(e){
+      if(timedOut)throw Object.assign(new Error('Gemini took too long — try again, or add the numbers by hand'),{timeout:true});
+      if(signal&&signal.aborted)throw Object.assign(new Error('Cancelled'),{cancelled:true});
+      throw new Error(navigator.onLine===false?'You\u2019re offline — add the numbers by hand for now':'Couldn\u2019t reach Gemini — check your connection');
+    }
+    let j=null;try{j=await r.json()}catch(e){if(timedOut)throw Object.assign(new Error('Gemini took too long — try again, or add the numbers by hand'),{timeout:true})}
+    if(!r.ok){const er=new Error(gemMessage(r.status,j));er.status=r.status;er.detail=(j&&j.error&&j.error.message)||'';throw er}
+    return j;
+  }finally{clearTimeout(t);if(signal)signal.removeEventListener('abort',fwd)}
 }
 // Model names change often, so ask Google which Flash model this key can use.
 async function gemPickModel(key){
@@ -2609,28 +2622,46 @@ function gemParse(j){
   const items=(Array.isArray(o.items)?o.items:[]).slice(0,25).map(i=>({n:String(i.name||'Food').slice(0,60),q:String(i.quantity||'').slice(0,60),kcal:r0(i.kcal),p:r0(i.protein_g),c:r0(i.carbs_g),f:r0(i.fat_g)}));
   return{items:items,note:String(o.note||'').slice(0,160)};
 }
-async function gemEstimate(text,photo){
+// Food estimates are simple lookups, so ask the model to think as little as
+// it can: Gemini 2.5 turns thinking off with a budget of 0, and Gemini 3 and
+// later take a thinking level (newer versions default to medium or high,
+// which is what made estimates slow).
+function gemThinking(m){
+  if(/^gemini-2\.5-/.test(m))return{thinkingBudget:0};
+  if(/^gemini-([3-9]|\d\d)/.test(m))return{thinkingLevel:'low'};
+  return null;
+}
+async function gemEstimate(text,photo,signal){
   const key=localStorage.getItem(GEM_KEY);
   const parts=[{text:GEM_PROMPT+(text||'(see photo)')}];if(photo)parts.push({inline_data:{mime_type:'image/jpeg',data:photo}});
-  const body=JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}});
-  const call=m=>gemFetch('models/'+encodeURIComponent(m)+':generateContent',key,{method:'POST',headers:{'Content-Type':'application/json'},body:body});
+  const body=think=>{const gc={temperature:0.2,maxOutputTokens:2048,responseMimeType:'application/json'};if(think)gc.thinkingConfig=think;return JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:gc})};
+  const call=async m=>{
+    const think=gemThinking(m),post=b=>gemFetch('models/'+encodeURIComponent(m)+':generateContent',key,{method:'POST',headers:{'Content-Type':'application/json'},body:b},signal,photo?45000:GEM_TIMEOUT);
+    try{return await post(body(think))}
+    catch(e){if(think&&e.status===400&&/think/i.test(e.detail||''))return post(body(null));throw e} // model doesn't take that setting → plain request
+  };
   let model=localStorage.getItem(GEM_MODEL)||await gemPickModel(key);
   try{return gemParse(await call(model))}
   catch(e){if(e.status!==404)throw e;model=await gemPickModel(key);return gemParse(await call(model))} // model was retired → pick again
 }
+let foodAbort=null,foodTimer=null,foodStart=0;
 async function foodEstimate(){
+  if(foodBusy){if(foodAbort)foodAbort.abort();return} // second tap cancels
   if(!localStorage.getItem(GEM_KEY)){openGemModal();return}
   const text=(document.getElementById('foodText').value||'').trim();
   if(!text&&!foodDraft.photo){showToast('Describe what you ate first');return}
-  foodBusy=true;renderFoodSheet();
+  const draft=foodDraft,ac=new AbortController();foodAbort=ac;
+  foodBusy=true;foodStart=Date.now();renderFoodSheet();
+  clearInterval(foodTimer);foodTimer=setInterval(()=>{const b=document.getElementById('foodEstimate');if(b&&foodBusy)b.textContent='Estimating… '+Math.floor((Date.now()-foodStart)/1000)+'s · tap to cancel'},1000);
   try{
-    const r=await gemEstimate(text,foodDraft.photo);
-    if(!foodDraft)return;
-    if(!r.items.length){showToast(r.note||'Couldn’t find any food in that');}
-    else{foodDraft.items=r.items;foodDraft.note=r.note;foodDraft.ai=true;foodDraft.text=text}
-  }catch(e){showToast(e.message||'Estimate failed')}
-  finally{foodBusy=false;if(foodDraft)renderFoodSheet()}
+    const r=await gemEstimate(text,draft.photo,ac.signal);
+    if(foodDraft!==draft||ac.signal.aborted)return; // sheet was closed or reopened meanwhile
+    if(!r.items.length){showToast(r.note||'Couldn\u2019t find any food in that');}
+    else{draft.items=r.items;draft.note=r.note;draft.ai=true;draft.text=text}
+  }catch(e){if(!e.cancelled&&foodDraft===draft)showToast(e.message||'Estimate failed')}
+  finally{if(foodAbort===ac){foodAbort=null;foodBusy=false;clearInterval(foodTimer)}if(foodDraft)renderFoodSheet()}
 }
+function foodCancelEstimate(){if(foodAbort)foodAbort.abort();foodAbort=null;foodBusy=false;clearInterval(foodTimer)}
 function openGemModal(){document.getElementById('gemKeyInput').value=localStorage.getItem(GEM_KEY)||'';document.getElementById('gemRemove').style.display=localStorage.getItem(GEM_KEY)?'':'none';openSheet('gemModal')}
 async function saveGemKey(){
   const k=document.getElementById('gemKeyInput').value.trim();if(k.length<20){showToast('Paste the whole API key');return}

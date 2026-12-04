@@ -59,6 +59,13 @@ Reach your goals. A gamified workout tracking app built as a Progressive Web App
 - **Category breakdown** with visual bars
 - **Focus balance** — Upper Body vs Lower Body, Cardio vs Wellness
 
+### Stats tabs (v2.8)
+Stats has four tabs, all following the Week / Month / All Time selector:
+- **Workouts**: the original stats (counts, minutes, streaks, 8-week chart, categories, focus balance).
+- **Strength**: volume lifted, sets, PRs, sessions, average volume per session, heaviest lift, lifts *ready to go heavier* (top of the rep range on every set last time), biggest weight gains, sets by muscle group, and recent PRs.
+- **Body**: current weight, change and rate per week, 7-day average, range, weigh-in count, pace toward your goal, the trend line and weekly averages.
+- **Fuel**: average calories and macros per logged day (today is left out until it's over), days logged, days on your calorie and protein targets, macro split, calories by meal, most-logged foods, and your average intake next to your weight trend.
+
 ### Gamification
 - **XP system** — earn 10–60 XP per workout based on duration
 - **Streak bonuses** — extra XP for maintaining 3/7/14/30+ day streaks

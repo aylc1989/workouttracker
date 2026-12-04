@@ -16,7 +16,7 @@
   --bg: #0a0a0f; --surface: #14141f; --surface2: #1e1e2e; --surface3: #2a2a3e;
   --text: #eeeef2; --text-dim: #8888a0;
   --accent: #ff5e3a; --accent2: #ff2d78; --accent-rgb: 255,94,58; --accent2-rgb: 255,45,120; --accent-glow: rgba(var(--accent-rgb),0.3);
-  --cardio: #ff5e3a; --weights-upper: #7c5cff; --weights-lower: #5ca0ff;
+  --cardio: #ff5e3a; --weights-upper: #7c5cff; --weights-lower: #5ca0ff; --core: #f472b6;
   --yoga: #2dd4a8; --wellness: #ffc233; --radius: 16px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -176,7 +176,7 @@ html, body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg)
 .modal-handle { width:36px; height:4px; background:var(--text-dim); opacity:0.5; border-radius:2px; margin:6px auto 8px; cursor:grab; }
 .modal-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; margin-bottom:2px; }
 .modal-subtitle { font-size:11px; color:var(--text-dim); margin-bottom:10px; }
-.modal-categories { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px; }
+.modal-categories { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
 .modal-cat { background:var(--surface2); border:2px solid transparent; border-radius:10px; padding:8px 4px; cursor:pointer; text-align:center; transition:all .2s; font-family:inherit; color:var(--text); font-size:11px; font-weight:600; }
 .modal-cat:active { transform:scale(.96); }
 .modal-cat.selected { border-color:var(--cat-color); background:rgba(255,255,255,0.05); }
@@ -626,6 +626,27 @@ html.light-mode .xp-lv { color:#c48a00; }
 .est-help { font-size:12px; color:var(--text-dim); margin-top:6px; line-height:1.4; }
 .est-help a { color:var(--accent); font-weight:700; cursor:pointer; }
 select.form-input { appearance:auto; }
+/* ═══ v2.8: stats tabs ═══ */
+.stats-tabs { margin:0 0 12px; }
+.stats-tabs button { font-size:12px; padding:9px 2px; }
+.stat-number.up, .st-v b.up { color:var(--yoga); }
+.stat-number.good, .st-v b.good { color:var(--yoga); }
+.stat-number.bad, .st-v b.bad { color:var(--wellness); }
+#statsPane-str .stat-number, #statsPane-body .stat-number, #statsPane-fuel .stat-number { font-size:26px; white-space:nowrap; }
+#statsPane-str .stat-label, #statsPane-body .stat-label, #statsPane-fuel .stat-label { white-space:normal; line-height:1.25; }
+.st-list { background:var(--surface); border-radius:var(--radius); padding:4px 14px; margin-bottom:10px; }
+.st-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; font-size:13px; }
+.st-row + .st-row { border-top:1px solid var(--surface2); }
+.st-row > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+.st-v { color:var(--text-dim); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.st-v b { color:var(--text); }
+.st-note { font-size:12px; color:var(--text-dim); line-height:1.45; margin:4px 0 8px; padding-top:6px; }
+.st-note b { color:var(--text); }
+.st-stack { display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px; margin:12px 0 6px; }
+.st-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; vertical-align:0; }
+.st-chart { padding:12px; height:114px; }
+.st-chart svg { width:100%; height:100%; display:block; }
+.stat-row:has(> :only-child) .stat-card { flex:none; width:calc(50% - 4px); }
 </style>
 </head>
 <body>
@@ -700,6 +721,13 @@ select.form-input { appearance:auto; }
         <button class="period-tab" onclick="setStatsPeriod('month',this)">Month</button>
         <button class="period-tab" onclick="setStatsPeriod('all',this)">All Time</button>
       </div>
+      <div class="seg stats-tabs" id="statsTabs">
+        <button data-t="act" onclick="setStatsTab('act')">🏋️ Workouts</button>
+        <button data-t="str" onclick="setStatsTab('str')">💪 Strength</button>
+        <button data-t="body" onclick="setStatsTab('body')">⚖️ Body</button>
+        <button data-t="fuel" onclick="setStatsTab('fuel')">🍽️ Fuel</button>
+      </div>
+      <div id="statsPane-act">
       <div class="stat-row">
         <div class="stat-card"><div class="stat-number" id="statWorkouts">0</div><div class="stat-label"><span class="stat-icon">🏋️</span> Workouts</div></div>
         <div class="stat-card"><div class="stat-number" id="statMinutes">0</div><div class="stat-label"><span class="stat-icon">⏱️</span> Minutes</div></div>
@@ -718,11 +746,16 @@ select.form-input { appearance:auto; }
       <div class="stat-row">
         <div class="stat-card"><div class="focus-number" id="balUpper">0</div><div class="focus-label"><span class="stat-icon">💪</span> Upper Body</div></div>
         <div class="stat-card"><div class="focus-number" id="balLower">0</div><div class="focus-label"><span class="stat-icon">🦵</span> Lower Body</div></div>
+        <div class="stat-card"><div class="focus-number" id="balCore">0</div><div class="focus-label"><span class="stat-icon">🧱</span> Core</div></div>
       </div>
       <div class="stat-row" style="margin-bottom:10px">
         <div class="stat-card"><div class="focus-number" id="balCardio">0</div><div class="focus-label"><span class="stat-icon">🏃</span> Cardio</div></div>
         <div class="stat-card"><div class="focus-number" id="balWellness">0</div><div class="focus-label"><span class="stat-icon">🧘</span> Stretch/Wellness</div></div>
       </div>
+      </div>
+      <div id="statsPane-str" style="display:none"></div>
+      <div id="statsPane-body" style="display:none"></div>
+      <div id="statsPane-fuel" style="display:none"></div>
     </div>
 
     <!-- ACHIEVEMENTS -->
@@ -911,7 +944,7 @@ select.form-input { appearance:auto; }
           <div><div class="settings-label">Send Feedback</div><div class="settings-sub">Email suggestions or bug reports</div></div>
         </a>
       </div>
-      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.7.1 — Reach your goals 🚀</div>
+      <div style="text-align:center;margin-top:24px;color:var(--text-dim);font-size:11px">REACH v2.8 — Reach your goals 🚀</div>
     </div>
   </div>
 
@@ -935,6 +968,7 @@ select.form-input { appearance:auto; }
       <button class="modal-cat" style="--cat-color:var(--cardio)" data-cat="cardio" onclick="toggleCat(this)"><span class="mc-icon">🏃</span>Cardio</button>
       <button class="modal-cat" style="--cat-color:var(--weights-upper)" data-cat="weights-upper" onclick="toggleCat(this)"><span class="mc-icon">💪</span>Upper Body</button>
       <button class="modal-cat" style="--cat-color:var(--weights-lower)" data-cat="weights-lower" onclick="toggleCat(this)"><span class="mc-icon">🦵</span>Lower Body</button>
+      <button class="modal-cat" style="--cat-color:var(--core)" data-cat="core" onclick="toggleCat(this)"><span class="mc-icon">🧱</span>Core</button>
       <button class="modal-cat" style="--cat-color:var(--yoga)" data-cat="yoga" onclick="toggleCat(this)"><span class="mc-icon">🧘</span>Yoga</button>
       <button class="modal-cat" style="--cat-color:var(--wellness)" data-cat="wellness" onclick="toggleCat(this)"><span class="mc-icon">🧠</span>Wellness</button>
       <button class="modal-cat" style="--cat-color:#e0e0e0" data-cat="other" onclick="toggleCat(this)"><span class="mc-icon">🎯</span>Other</button>
@@ -1012,6 +1046,7 @@ select.form-input { appearance:auto; }
           <option value="cardio">🏃 Cardio</option>
           <option value="weights-upper">💪 Upper Body</option>
           <option value="weights-lower">🦵 Lower Body</option>
+          <option value="core">🧱 Core</option>
           <option value="yoga">🧘 Yoga & Stretch</option>
           <option value="wellness">🧠 Wellness</option>
           <option value="other">🎯 Other</option>
@@ -1212,7 +1247,7 @@ const STORAGE_KEY='reach_data';
 // Helper: get all categories for an activity (supports old single + new multi)
 function getCats(a){return a.categories||[a.category];}
 function hasCat(a,cat){return getCats(a).includes(cat);}
-const CATEGORIES={'cardio':{icon:'🏃',label:'Cardio',color:'#ff5e3a',group:'cardio'},'weights-upper':{icon:'💪',label:'Upper Body',color:'#7c5cff',group:'weights'},'weights-lower':{icon:'🦵',label:'Lower Body',color:'#5ca0ff',group:'weights'},'yoga':{icon:'🧘',label:'Yoga & Stretch',color:'#2dd4a8',group:'wellness'},'wellness':{icon:'🧠',label:'Wellness',color:'#ffc233',group:'wellness'},'other':{icon:'🎯',label:'Other',color:'#e0e0e0',group:'other'}};
+const CATEGORIES={'cardio':{icon:'🏃',label:'Cardio',color:'#ff5e3a',group:'cardio'},'weights-upper':{icon:'💪',label:'Upper Body',color:'#7c5cff',group:'weights'},'weights-lower':{icon:'🦵',label:'Lower Body',color:'#5ca0ff',group:'weights'},'core':{icon:'🧱',label:'Core',color:'#f472b6',group:'weights'},'yoga':{icon:'🧘',label:'Yoga & Stretch',color:'#2dd4a8',group:'wellness'},'wellness':{icon:'🧠',label:'Wellness',color:'#ffc233',group:'wellness'},'other':{icon:'🎯',label:'Other',color:'#e0e0e0',group:'other'}};
 const LEVELS=[{name:'Beginner',xp:0},{name:'Starter',xp:100},{name:'Mover',xp:250},{name:'Active',xp:450},{name:'Committed',xp:700},{name:'Dedicated',xp:1000},{name:'Disciplined',xp:1400},{name:'Warrior',xp:1900},{name:'Powerhouse',xp:2500},{name:'Champion',xp:3200},{name:'Elite',xp:4000},{name:'Legend',xp:5000},{name:'Mythic',xp:6500},{name:'Transcended',xp:8000},{name:'Immortal',xp:10000}];
 const MILESTONES=[1,10,25,50,100,250,500];
 
@@ -1250,13 +1285,14 @@ const ACHIEVEMENTS=[
 {id:'min5000',icon:'⏱️',name:'Time Master',desc:'5,000 total minutes',check:d=>d.activities.reduce((s,a)=>s+a.duration,0)>=5000},
 {id:'min10k',icon:'⏱️',name:'Time Titan',desc:'10,000 total minutes',check:d=>d.activities.reduce((s,a)=>s+a.duration,0)>=10000},
 // Category mastery
-{id:'allcats',icon:'🌈',name:'Well Rounded',desc:'Try all 6 categories',check:d=>{const s=new Set();d.activities.forEach(a=>getCats(a).forEach(c=>s.add(c)));return s.size>=6}},
+{id:'allcats',icon:'🌈',name:'Well Rounded',desc:'Try 6 different categories',check:d=>{const s=new Set();d.activities.forEach(a=>getCats(a).forEach(c=>s.add(c)));return s.size>=6}},
 {id:'combo',icon:'🔀',name:'Combo Master',desc:'Multi-category session',check:d=>d.activities.some(a=>getCats(a).length>1)},
 {id:'balanced',icon:'⚖️',name:'Perfect Balance',desc:'10+ upper AND lower',check:d=>{const u=d.activities.filter(a=>hasCat(a,'weights-upper')).length;const l=d.activities.filter(a=>hasCat(a,'weights-lower')).length;return u>=10&&l>=10}},
 {id:'cardio10',icon:'🏃',name:'Cardio Crusher',desc:'10 cardio sessions',check:d=>d.activities.filter(a=>hasCat(a,'cardio')).length>=10},
 {id:'cardio50',icon:'🏃',name:'Cardio King',desc:'50 cardio sessions',check:d=>d.activities.filter(a=>hasCat(a,'cardio')).length>=50},
 {id:'upper10',icon:'💪',name:'Gun Show',desc:'10 upper body sessions',check:d=>d.activities.filter(a=>hasCat(a,'weights-upper')).length>=10},
 {id:'lower10',icon:'🦵',name:'Leg Day Lover',desc:'10 lower body sessions',check:d=>d.activities.filter(a=>hasCat(a,'weights-lower')).length>=10},
+{id:'core10',icon:'🧱',name:'Rock Solid',desc:'10 sessions with core work',check:d=>d.activities.filter(a=>hasCat(a,'core')).length>=10},
 {id:'yoga10',icon:'🧘',name:'Zen Master',desc:'10 yoga sessions',check:d=>d.activities.filter(a=>hasCat(a,'yoga')).length>=10},
 {id:'wellness10',icon:'🧠',name:'Mind Over Matter',desc:'10 wellness sessions',check:d=>d.activities.filter(a=>hasCat(a,'wellness')).length>=10},
 // Day-of-week & time
@@ -1308,7 +1344,15 @@ const ACHIEVEMENTS=[
 function loadData(){try{let r=localStorage.getItem(STORAGE_KEY);if(!r)r=localStorage.getItem('grind_data');if(r){const d=JSON.parse(r);if(!d.customGoals)d.customGoals=[];if(!d.routines)d.routines=[];if(!d.activities)d.activities=[];if(!d.unlockedAchievements)d.unlockedAchievements=[];return d}}catch(e){}return{activities:[],unlockedAchievements:[],bestStreak:0,customGoals:[],routines:[]}}
 function saveStore(d){const s=getStreak(d);if(s>(d.bestStreak||0))d.bestStreak=s;const w=getWeekStreak(d);if(w>(d.bestWeekStreak||0))d.bestWeekStreak=w;localStorage.setItem(STORAGE_KEY,JSON.stringify(d))}
 
-let data=loadData();let calYear,calMonth;let selectedCats=[];let selectedDuration=null;let statsPeriod='week';let selectedCalDate=null;let editingId=null;
+let data=loadData();
+(function migrateCore(){
+  if(data.coreMigrated)return;
+  const coreKeys=new Set();let changed=false;
+  (data.routines||[]).forEach(r=>r.blocks.forEach(b=>b.items.forEach(it=>{if(it.cat==null||it.cat==='other'){const g=guessCat(it.name,b.type);if(g==='core'){it.cat='core';coreKeys.add(exKey(it.name));changed=true}}else if(it.cat==='core')coreKeys.add(exKey(it.name))})));
+  data.activities.forEach(a=>{if(!a.session||!a.session.sets)return;if(a.session.sets.some(s=>!s.skip&&coreKeys.has(s.k))){const c=getCats(a);if(!c.includes('core')){a.categories=c.concat('core');changed=true}}});
+  if(!data.activities.length&&!(data.routines||[]).length)return;
+  data.coreMigrated=true;if(changed)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){}
+})();let calYear,calMonth;let selectedCats=[];let selectedDuration=null;let statsPeriod='week';let selectedCalDate=null;let editingId=null;
 const now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
 
 function toDateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -1323,7 +1367,7 @@ let toastQ=[],toastBusy=false;
 function showToast(msg,type){toastQ.push([msg,type]);if(!toastBusy)nextToast()}
 function nextToast(){const n=toastQ.shift();if(!n){toastBusy=false;return}toastBusy=true;const t=document.getElementById('toast');t.textContent=n[0];t.className='toast'+(n[1]==='achievement'?' achievement-toast':'');requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));setTimeout(()=>{t.classList.remove('show');setTimeout(nextToast,320)},toastQ.length?1700:2800)}
 
-function switchView(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('viewContainer').scrollTop=0;if(id==='calendarView'){if(!window._calDateOverride)selectedCalDate=toDateStr(new Date());window._calDateOverride=false;renderCalendar();showDay(selectedCalDate)};if(id==='statsView'){renderStats();renderWeekChart()}if(id==='achieveView')renderAchievements();if(id==='homeView'){renderStreakWeek();renderWeeklyGoals()}if(id==='settingsView'){updateThemeUI();updateAutoLogUI();updateTrainingUI();updateDriveUI();updateFuelSettingsUI()}if(id==='fuelView')renderFuel();if(id==='bodyView')renderBody()}
+function switchView(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('viewContainer').scrollTop=0;if(id==='calendarView'){if(!window._calDateOverride)selectedCalDate=toDateStr(new Date());window._calDateOverride=false;renderCalendar();showDay(selectedCalDate)};if(id==='statsView'){renderStatsTab()}if(id==='achieveView')renderAchievements();if(id==='homeView'){renderStreakWeek();renderWeeklyGoals()}if(id==='settingsView'){updateThemeUI();updateAutoLogUI();updateTrainingUI();updateDriveUI();updateFuelSettingsUI()}if(id==='fuelView')renderFuel();if(id==='bodyView')renderBody()}
 
 function renderStreakWeek(){const c=document.getElementById('streakWeek');const labels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const today=new Date();const sow=new Date(today);sow.setDate(today.getDate()-today.getDay());const ad=new Set(data.activities.map(a=>dateKey(a.date)));let h='';for(let i=0;i<7;i++){const d=new Date(sow);d.setDate(sow.getDate()+i);const ds=toDateStr(d);const done=ad.has(ds);const isT=ds===toDateStr(today);const isF=d>today;h+=`<div class="streak-day" onclick="goToCalDate('${ds}')" style="cursor:pointer"><div class="streak-day-label">${labels[i]}</div><div class="streak-dot ${done?'done':''}" style="${isT&&!done?'border:2px solid var(--accent)':''}">${done?'✓':isF?'':'·'}</div></div>`}c.innerHTML=h;renderHomeExtras()}
 function goToCalDate(ds){const d=new Date(ds+'T00:00:00');calMonth=d.getMonth();calYear=d.getFullYear();selectedCalDate=ds;window._calDateOverride=true;const calBtn=document.querySelectorAll('.nav-item')[1];switchView('calendarView',calBtn);showDay(ds)}
@@ -1647,7 +1691,7 @@ function refreshViews(changedDate){
     if(changedDate){selectedCalDate=changedDate;const d=new Date(changedDate+'T12:00:00');calYear=d.getFullYear();calMonth=d.getMonth();calPop=changedDate}
     renderCalendar();if(selectedCalDate)showDay(selectedCalDate);
   }
-  if(on('statsView')){renderStats();renderWeekChart()}
+  if(on('statsView'))renderStatsTab();
   if(on('achieveView'))renderAchievements();
   if(on('fuelView'))renderFuel();
   if(on('bodyView'))renderBody();
@@ -1658,7 +1702,7 @@ function addForSelectedDate(){if(selectedCalDate)openLogModal(selectedCalDate)}
 function showDay(ds){const acts=data.activities.filter(a=>a.date===ds);const d=document.getElementById('dayDetail');if(!acts.length){d.innerHTML='<div class="empty-state"><span class="empty-icon">😴</span><p>No activities on this day</p></div>';return}d.innerHTML=acts.map(a=>{const cats=getCats(a);const icons=cats.map(k=>(CATEGORIES[k]||CATEGORIES.other).icon).join('');return`<div class="day-wrap"><div class="day-activity"><div class="day-activity-icon">${icons}</div><div class="day-activity-info"><div class="day-activity-name">${esc(a.name)}</div><div class="day-activity-meta">${a.duration} min · +${a.xp} XP${a.notes?' · '+esc(a.notes):''}</div></div><div class="day-activity-actions"><button class="day-activity-edit" onclick="editActivity('${a.id}')" aria-label="Edit">✏️</button><button class="day-activity-del" onclick="deleteActivity('${a.id}')" aria-label="Delete">✕</button></div></div>${sessionDetailHTML(a)}</div>`}).join('')}
 function deleteActivity(id){if(!confirm('Delete this activity?'))return;data.activities=data.activities.filter(a=>a.id!==id);saveStore(data);refreshViews();showToast('Activity deleted')}
 
-function setStatsPeriod(p,btn){statsPeriod=p;document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderStats()}
+function setStatsPeriod(p,btn){statsPeriod=p;document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderStatsTab()}
 let weekChartKey='min';
 function setWeekChart(k){weekChartKey=k;renderWeekChart()}
 function renderWeekChart(){
@@ -1700,7 +1744,7 @@ document.getElementById('breakdownContainer').innerHTML=`<div class="donut-conta
 document.querySelectorAll('#donutSvg .segment').forEach(seg=>{
   seg.addEventListener('click',()=>highlightDonut(seg.dataset.cat));
 });
-document.getElementById('balUpper').textContent=f.filter(a=>hasCat(a,'weights-upper')).length;document.getElementById('balLower').textContent=f.filter(a=>hasCat(a,'weights-lower')).length;document.getElementById('balCardio').textContent=f.filter(a=>hasCat(a,'cardio')).length;document.getElementById('balWellness').textContent=f.filter(a=>hasCat(a,'yoga')||hasCat(a,'wellness')).length}
+document.getElementById('balUpper').textContent=f.filter(a=>hasCat(a,'weights-upper')).length;document.getElementById('balLower').textContent=f.filter(a=>hasCat(a,'weights-lower')).length;document.getElementById('balCore').textContent=f.filter(a=>hasCat(a,'core')).length;document.getElementById('balCardio').textContent=f.filter(a=>hasCat(a,'cardio')).length;document.getElementById('balWellness').textContent=f.filter(a=>hasCat(a,'yoga')||hasCat(a,'wellness')).length}
 
 let activeDonutCat=null;
 function highlightDonut(cat){
@@ -1839,7 +1883,7 @@ function renderPRs(){
     groups[cat].push(pr);
   });
   // Render in category order
-  const catOrder=['cardio','weights-upper','weights-lower','yoga','wellness','other'];
+  const catOrder=['cardio','weights-upper','weights-lower','core','yoga','wellness','other'];
   let html='';
   catOrder.forEach(cat=>{
     if(!groups[cat]||!groups[cat].length)return;
@@ -1941,17 +1985,17 @@ function daysThisWeek(){const w=activeDaysByWeek(data);return (w[weekKey(toDateS
 function exKey(n){return String(n).toLowerCase().replace(/\bdb\b/g,'dumbbell').replace(/\bkb\b/g,'kettlebell').replace(/\bbb\b/g,'barbell').replace(/[^a-z0-9]+/g,' ').replace(/([^s\s])s\b/g,'$1').trim()}
 function guessCat(name,blockType){
   const t=name.toLowerCase();
-  if(/\b(plank|planks|crunch|crunches|sit[- ]?ups?|core|abs?|russian twists?|hollow|dead ?bugs?|mountain climbers?|leg raises?|v[- ]?ups?)\b/.test(t))return null;
+  if(/\b(plank|planks|crunch|crunches|sit[- ]?ups?|core|abs?|russian twists?|hollow|dead ?bugs?|mountain climbers?|leg raises?|v[- ]?ups?|pallof|ab wheel|ab rollouts?|bird ?dogs?|side planks?|flutter kicks?|bicycle crunch(?:es)?|toe touch(?:es)?|wood ?chops?)\b/.test(t))return'core';
   if(/\b(treadmill|bike|biking|cycling|cycle|elliptical|run|running|jog|jogging|walk|walking|rower|rowing|stairs?|stairmaster|jump rope|skipping|sprints?|cardio|hiit|burpees?|swim|swimming)\b/.test(t))return'cardio';
   if(/\b(stretch|stretching|yoga|mobility|foam roll)/.test(t))return'yoga';
   if(/\b(squats?|lunges?|deadlifts?|hip thrusts?|glutes?|legs?|calf|calves|hamstrings?|quads?|step[- ]?ups?|swings?|rdls?|bridges?)\b/.test(t))return'weights-lower';
   if(/(press|bench|row|pull|curl|tricep|bicep|raise|fly|flye|push|dip|shoulder|lat\b|chest|chin|shrug|face)/.test(t))return'weights-upper';
   if(blockType==='warmup'||blockType==='cooldown'||blockType==='finisher'||blockType==='cardio')return'cardio';
   if(blockType==='stretch')return'yoga';
-  if(blockType==='core')return null;
+  if(blockType==='core')return'core';
   return'other';
 }
-const CAT_CYCLE=['weights-upper','weights-lower','cardio','yoga','wellness','other',null];
+const CAT_CYCLE=['weights-upper','weights-lower','core','cardio','yoga','wellness','other',null];
 function catIcon(c){return c&&CATEGORIES[c]?CATEGORIES[c].icon:'▫️'}
 
 // ─── TRAINER TEXT → ROUTINES ───
@@ -2921,6 +2965,132 @@ function saveBodyGoal(){
   saveStore(data);closeSheet('bodyGoalModal');renderBodyCard();renderBody();showToast('Goal weight set 🎯');
 }
 function removeBodyGoal(){bodyData().goal=null;saveStore(data);closeSheet('bodyGoalModal');renderBodyCard();renderBody();showToast('Goal removed')}
+
+// ═══════════════════════════════════════════════════════════
+// STATS TABS — Workouts (the original page) plus Strength, Body and Fuel.
+// All tabs follow the Week / Month / All Time selector.
+// ═══════════════════════════════════════════════════════════
+let statsTab='act';
+function setStatsTab(t){statsTab=t;renderStatsTab()}
+function statsFrom(){if(statsPeriod==='all')return null;const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(statsPeriod==='week'?6:29));return toDateStr(d)}
+function inPeriod(ds){const f=statsFrom();return!f||dateKey(ds)>=f}
+function periodWord(){return statsPeriod==='week'?'this week':statsPeriod==='month'?'last 30 days':'all time'}
+function renderStatsTab(){
+  document.querySelectorAll('#statsTabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===statsTab));
+  ['act','str','body','fuel'].forEach(t=>{document.getElementById('statsPane-'+t).style.display=t===statsTab?'':'none'});
+  if(statsTab==='act'){renderStats();renderWeekChart()}
+  else if(statsTab==='str')renderStrengthStats();
+  else if(statsTab==='body')renderBodyStats();
+  else renderFuelStats();
+}
+const sc=(num,label,icon,cls)=>`<div class="stat-card"><div class="stat-number ${cls||''}">${num}</div><div class="stat-label">${icon?`<span class="stat-icon">${icon}</span> `:''}${label}</div></div>`;
+const emptyPane=(icon,msg)=>`<div class="empty-state" style="padding:28px 16px"><span class="empty-icon">${icon}</span><p>${msg}</p></div>`;
+const kfmt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1)+'k':fmtNum(v);
+
+// ─── STRENGTH ───
+function renderStrengthStats(){
+  const el=document.getElementById('statsPane-str'),U=unitLabel(),from=statsFrom();
+  const sess=data.activities.filter(a=>a.session&&a.session.sets).sort((a,b)=>a.date<b.date?-1:1);
+  const inP=sess.filter(a=>inPeriod(a.date));
+  if(!sess.length){el.innerHTML=emptyPane('🏋️','Finish a guided workout and your volume, PRs and strength gains show up here.');return}
+  let vol=0,sets=0,prs=0;const prList=[];
+  inP.forEach(a=>{vol+=a.session.volume||0;prs+=a.session.prs||0;a.session.sets.forEach(s=>{if(s.skip||s.kind==='note')return;sets++;if(s.pr)prList.push({d:a.date,s:s})})});
+  // per-lift best weight before vs within the period
+  const lifts={};
+  sess.forEach(a=>a.session.sets.forEach(s=>{if(s.skip||s.kind!=='reps'||!s.w)return;const L=lifts[s.k]=lifts[s.k]||{n:s.n,before:0,during:0,first:null,best:0,bestR:0};L.n=s.n;
+    if(L.first==null)L.first=s.w;if(s.w>L.best||(s.w===L.best&&s.r>L.bestR)){L.best=s.w;L.bestR=s.r}
+    if(from&&dateKey(a.date)<from)L.before=Math.max(L.before,s.w);else L.during=Math.max(L.during,s.w)}));
+  const gains=Object.values(lifts).map(L=>{const base=from?L.before:L.first;return{n:L.n,from:base,to:L.during,d:L.during-base}}).filter(g=>g.from>0&&g.to>0&&g.d>0).sort((a,b)=>b.d/b.from-a.d/a.from).slice(0,5);
+  const heavy=Object.values(lifts).sort((a,b)=>b.best-a.best)[0];
+  // muscle balance by working sets
+  const catOf={};(data.routines||[]).forEach(r=>r.blocks.forEach(b=>b.items.forEach(it=>{catOf[exKey(it.name)]=it.cat})));
+  const bal={'weights-upper':0,'weights-lower':0,core:0,cardio:0,other:0};
+  inP.forEach(a=>a.session.sets.forEach(s=>{if(s.skip||s.kind==='note')return;const c=catOf[s.k]||guessCat(s.n,'');const key=c==='weights-upper'||c==='weights-lower'||c==='cardio'||c==='core'?c:'other';bal[key]++}));
+  const balTot=Object.values(bal).reduce((x,y)=>x+y,0)||1;
+  // ready to go heavier: every set at the top of the range last time
+  const ready=[];
+  (data.routines||[]).forEach(r=>r.blocks.forEach(b=>b.items.forEach(it=>{
+    if(it.kind!=='reps'||!it.max)return;const k=exKey(it.name);if(ready.some(x=>x.k===k))return;
+    let last=null;for(let i=sess.length-1;i>=0;i--){const ss=sess[i].session.sets.filter(s=>s.k===k&&!s.skip&&s.kind==='reps');if(ss.length){last=ss;break}}
+    if(last&&last.length>1&&last.every(s=>(s.r||0)>=it.max&&(s.w||0)===(last[0].w||0))&&last[0].w)ready.push({k:k,n:it.name,w:last[0].w,max:it.max});
+  })));
+  const BAL=[['weights-upper','💪 Upper','var(--weights-upper)'],['weights-lower','🦵 Lower','var(--weights-lower)'],['core','🧱 Core','var(--core)'],['cardio','🏃 Cardio','var(--cardio)'],['other','🎯 Other','#9a9aae']].filter(x=>bal[x[0]]);
+  el.innerHTML=`<div class="stat-row">${sc(kfmt(vol),U+' lifted','🏗️')}${sc(sets,'Sets','✅')}${sc(prs,'PRs','🏆',prs?'up':'')}</div>
+  <div class="stat-row">${sc(inP.length,'Sessions','🎬')}${sc(inP.length?kfmt(Math.round(vol/inP.length)):'—','Avg / session','📦')}${sc(heavy?fmtW(heavy.best):'—',heavy?esc(heavy.n.split(' ').slice(-2).join(' ')):'Heaviest','🥇')}</div>
+  ${ready.length?`<div class="section-title">READY TO GO HEAVIER</div><div class="st-list">${ready.slice(0,5).map(x=>`<div class="st-row"><span>💡 ${esc(x.n)}</span><span class="st-v">${fmtW(x.w)} → <b>${fmtW(x.w+weightStep())} ${U}</b></span></div>`).join('')}<div class="st-note">You hit ${ready.length===1?'the':'each'} top of the rep range on every set last time.</div></div>`:''}
+  <div class="section-title">BIGGEST GAINS · ${periodWord().toUpperCase()}</div>
+  ${gains.length?`<div class="st-list">${gains.map(g=>`<div class="st-row"><span>${esc(g.n)}</span><span class="st-v">${fmtW(g.from)} → ${fmtW(g.to)} <b class="up">▲ ${Math.round(g.d/g.from*100)}%</b></span></div>`).join('')}</div>`:`<div class="st-list"><div class="st-note" style="margin:0">No weight increases ${periodWord()} yet — keep going.</div></div>`}
+  ${BAL.length?`<div class="section-title">SETS BY MUSCLE GROUP</div><div class="st-list"><div class="st-stack">${BAL.map(x=>`<div style="flex:${bal[x[0]]};background:${x[2]}"></div>`).join('')}</div>${BAL.map(x=>`<div class="st-row"><span>${x[1]}</span><span class="st-v">${bal[x[0]]} sets · ${Math.round(bal[x[0]]/balTot*100)}%</span></div>`).join('')}</div>`:''}
+  ${prList.length?`<div class="section-title">PRS · ${periodWord().toUpperCase()}</div><div class="st-list">${prList.slice(-8).reverse().map(p=>`<div class="st-row"><span>🏆 ${esc(p.s.n)}</span><span class="st-v">${setLabel(p.s)} ${p.s.w?U:''} · ${fmtDay(p.d)}</span></div>`).join('')}</div>`:''}`;
+}
+
+// ─── BODY ───
+function bodyRate(series){ // least-squares slope, units per week
+  if(series.length<2)return null;const t0=new Date(series[0].date+'T12:00:00');
+  const xs=series.map(p=>(new Date(p.date+'T12:00:00')-t0)/864e5),ys=series.map(p=>p.w);
+  const span=xs[xs.length-1];if(span<4)return null;
+  const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;
+  let num=0,den=0;xs.forEach((x,i)=>{num+=(x-mx)*(ys[i]-my);den+=(x-mx)*(x-mx)});
+  return den?num/den*7:null;
+}
+function renderBodyStats(){
+  const el=document.getElementById('statsPane-body'),U=unitLabel(),all=bodySeries();
+  if(!all.length){el.innerHTML=emptyPane('⚖️','Log your weight on the home screen and your trend, weekly rate and progress to goal show up here.');return}
+  const s=all.filter(p=>inPeriod(p.date)),cur=all[all.length-1],g=bodyGoalW();
+  const base=s.length?s:[cur];
+  const startW=base[0].w,chg=cur.w-startW,rate=bodyRate(s.length>1?s:all.slice(-14));
+  const lo=Math.min(...base.map(p=>p.w)),hi=Math.max(...base.map(p=>p.w));
+  const avg=bodyAvg(all,all.length-1);
+  const days=statsPeriod==='week'?7:statsPeriod==='month'?30:Math.max(1,Math.round((new Date(cur.date+'T12:00:00')-new Date(all[0].date+'T12:00:00'))/864e5)+1);
+  let proj='';
+  if(g!=null&&rate&&Math.abs(rate)>=0.05&&Math.sign(g-cur.w)===Math.sign(rate)){
+    const wk=(g-cur.w)/rate;const d=new Date();d.setDate(d.getDate()+Math.round(wk*7));
+    proj=wk<=104?`At this pace you'd reach ${fmtBW(g)} ${U} around <b>${d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:wk>40?'numeric':undefined})}</b>.`:'';
+  }else if(g!=null&&rate&&Math.abs(rate)>=0.05)proj=`The trend is moving away from your ${fmtBW(g)} ${U} goal.`;
+  const sgn=v=>(v>0?'+':v<0?'−':'')+fmtBW(Math.abs(v));
+  // weekly averages (last 8 weeks)
+  const wk={};all.forEach(p=>{const k=weekKey(p.date);(wk[k]=wk[k]||[]).push(p.w)});
+  const wkRows=Object.keys(wk).sort().slice(-8);
+  const wkAvg=wkRows.map(k=>({k:k,v:wk[k].reduce((a,b)=>a+b,0)/wk[k].length}));
+  el.innerHTML=`<div class="stat-row">${sc(fmtBW(cur.w),U+' now','⚖️')}${sc(s.length>1?sgn(chg):'—',U+' '+(statsPeriod==='all'?'since start':'change'),'↕️',s.length>1?deltaCls(chg):'')}${sc(rate!=null?sgn(rate):'—',U+' / week','📉',rate!=null?deltaCls(rate):'')}</div>
+  <div class="stat-row">${sc(fmtBW(avg),'7-day avg','〰️')}${sc(fmtBW(lo)+'–'+fmtBW(hi),'Range','↔️')}${sc(s.length+'/'+Math.min(days,365),'Weigh-ins','📅')}</div>
+  ${proj||g!=null?`<div class="st-list"><div class="st-note" style="margin:0">${g!=null?`🎯 Goal ${fmtBW(g)} ${U} · ${fmtBW(Math.abs(cur.w-g))} ${U} to go. `:''}${proj}</div></div>`:''}
+  ${s.length>1?`<div class="section-title">TREND · ${periodWord().toUpperCase()}</div><div class="st-list st-chart">${bodySparkSVG(s,320,90)}</div>`:''}
+  ${wkAvg.length>1?`<div class="section-title">WEEKLY AVERAGE</div><div class="st-list">${wkAvg.slice().reverse().map((w,i,arr)=>{const prev=arr[i+1];const d=prev?w.v-prev.v:null;return`<div class="st-row"><span>Week of ${new Date(w.k+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span><span class="st-v">${d!=null&&Math.abs(d)>=0.05?`<b class="${deltaCls(d)}">${sgn(d)}</b> · `:''}${fmtBW(w.v)} ${U}</span></div>`}).join('')}</div>`:''}`;
+}
+
+// ─── FUEL ───
+function renderFuelStats(){
+  const el=document.getElementById('statsPane-fuel'),N=nut(),g=N.goals;
+  const E=N.entries.filter(e=>inPeriod(e.date));
+  if(!N.entries.length){el.innerHTML=emptyPane('🍽️','Log a few meals and your daily averages, macro split and target hit-rate show up here.');return}
+  if(!E.length){el.innerHTML=emptyPane('🍽️','No food logged '+periodWord()+'.');return}
+  const byDay={};E.forEach(e=>{const d=byDay[e.date]=byDay[e.date]||{kcal:0,p:0,c:0,f:0};d.kcal+=e.kcal||0;d.p+=e.p||0;d.c+=e.c||0;d.f+=e.f||0});
+  // today is usually still in progress, so it's left out of the averages
+  const today=toDateStr(new Date()),all=Object.keys(byDay),days=all.length>1?all.filter(d=>d!==today):all,n=days.length,avg=k=>Math.round(days.reduce((s,d)=>s+byDay[d][k],0)/n);
+  const A={kcal:avg('kcal'),p:avg('p'),c:avg('c'),f:avg('f')};
+  const span=statsPeriod==='week'?7:statsPeriod==='month'?30:Math.max(1,Math.round((Date.now()-new Date(N.entries.map(e=>e.date).sort()[0]+'T12:00:00'))/864e5)+1);
+  const onKcal=g&&g.kcal?days.filter(d=>Math.abs(byDay[d].kcal-g.kcal)<=g.kcal*0.1).length:null;
+  const onP=g&&g.p?days.filter(d=>byDay[d].p>=g.p).length:null;
+  const mk=A.p*4+A.c*4+A.f*9||1,pct=v=>Math.round(v/mk*100);
+  const meals={};E.forEach(e=>{meals[e.meal]=(meals[e.meal]||0)+(e.kcal||0)});const mTot=Object.values(meals).reduce((a,b)=>a+b,0)||1;
+  const foods={};E.forEach(e=>(e.items&&e.items.length?e.items:[{n:e.text,kcal:e.kcal}]).forEach(i=>{const k=normFood(i.n);if(!k)return;const F=foods[k]=foods[k]||{n:i.n,c:0,kcal:0};F.c++;F.kcal+=i.kcal||0}));
+  const top=Object.values(foods).sort((a,b)=>b.c-a.c||b.kcal-a.kcal).slice(0,5);
+  // pair with body weight over the same window
+  const bs=bodySeries().filter(p=>inPeriod(p.date)),rate=bs.length>1?bodyRate(bs):null,U=unitLabel();
+  const gap=(v,t,u)=>t?(v>=t?`<b class="up">+${v-t}${u}</b> over`:`<b>${t-v}${u}</b> under`):'';
+  el.innerHTML=`<div class="stat-row">${sc(fmtNum(A.kcal),'Avg kcal / day','🔥')}${sc(A.p+'g','Avg protein','🥩')}${sc(all.length+'/'+Math.min(span,365),'Days logged','📅')}</div>${all.length>1&&all.includes(today)?'<div class="st-note" style="margin:-4px 2px 8px">Averages leave out today until it\u2019s over.</div>':''}
+  ${g?`<div class="stat-row">${onKcal!=null?sc(onKcal+'/'+n,'Days on kcal target','🎯'):''}${onP!=null?sc(onP+'/'+n,'Protein target hit','💪'):''}</div>`:''}
+  <div class="section-title">MACRO SPLIT · AVG DAY</div>
+  <div class="st-list"><div class="st-stack"><div style="flex:${A.p*4};background:var(--weights-lower)"></div><div style="flex:${A.c*4};background:var(--wellness)"></div><div style="flex:${A.f*9};background:var(--weights-upper)"></div></div>
+  ${[['Protein',A.p,g&&g.p,'var(--weights-lower)',4],['Carbs',A.c,g&&g.c,'var(--wellness)',4],['Fat',A.f,g&&g.f,'var(--weights-upper)',9]].map(m=>`<div class="st-row"><span><i class="st-dot" style="background:${m[3]}"></i>${m[0]}</span><span class="st-v">${m[1]} g · ${pct(m[1]*m[4])}%${m[2]?' · '+gap(m[1],m[2],' g'):''}</span></div>`).join('')}
+  ${g&&g.kcal?`<div class="st-row"><span>Calories vs target</span><span class="st-v">${gap(A.kcal,g.kcal,'')} ${fmtNum(g.kcal)}</span></div>`:''}</div>
+  ${rate!=null?`<div class="st-list"><div class="st-note" style="margin:0">⚖️ Averaging <b>${fmtNum(A.kcal)} kcal</b> on logged days while your weight trend is <b class="${deltaCls(rate)}">${(rate>0?'+':rate<0?'−':'')+fmtBW(Math.abs(rate))} ${U}/week</b>.${n<span*0.7?' Days without logs aren’t counted, so this works best when you log most days.':''}</div></div>`:''}
+  <div class="section-title">CALORIES BY MEAL</div>
+  <div class="st-list"><div class="st-stack">${MEALS.filter(m=>meals[m[0]]).map((m,i)=>`<div style="flex:${meals[m[0]]};background:${['var(--wellness)','var(--yoga)','var(--accent)','var(--weights-upper)'][MEALS.indexOf(m)]}"></div>`).join('')}</div>
+  ${MEALS.filter(m=>meals[m[0]]).map(m=>`<div class="st-row"><span><i class="st-dot" style="background:${['var(--wellness)','var(--yoga)','var(--accent)','var(--weights-upper)'][MEALS.indexOf(m)]}"></i>${m[1]} ${m[2]}</span><span class="st-v">${Math.round(meals[m[0]]/mTot*100)}% · ~${fmtNum(Math.round(meals[m[0]]/n))} kcal/day</span></div>`).join('')}</div>
+  ${top.length?`<div class="section-title">MOST LOGGED</div><div class="st-list">${top.map(f=>`<div class="st-row"><span>${esc(f.n)}</span><span class="st-v">${f.c}× · ${fmtNum(Math.round(f.kcal/f.c))} kcal</span></div>`).join('')}</div>`:''}`;
+}
 
 // ─── SETTINGS: training prefs ───
 function toggleUnit(){data.unit=data.unit==='kg'?'lb':'kg';saveStore(data);updateTrainingUI();renderBodyCard()}
